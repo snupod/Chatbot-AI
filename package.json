@@ -1,7 +1,7 @@
 {
   "name": "arjuna-ai-tools",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
   "type": "module",
   "description": "Arjuna Insight AI — workspace AI kesehatan dengan login & pembayaran menyatu ke LMS",
   "scripts": {
