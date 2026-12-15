@@ -1,0 +1,23 @@
+# CI/CD AI web — build & deploy ke MicroK8s di server Dell
+stages: [build, deploy]
+
+default:
+  tags: [deploy]
+
+build:
+  stage: build
+  script:
+    # Env Vite ter-bake saat build — kirim URL produksi secara eksplisit.
+    - >-
+      docker build -t medivista-stack-ai-web:latest
+      --build-arg VITE_LMS_API_URL=/api
+      --build-arg VITE_LMS_WEB_URL=https://lms.asvuro.com
+      .
+
+deploy:
+  stage: deploy
+  needs: [build]
+  script:
+    - docker save medivista-stack-ai-web:latest | gzip -1 | sudo microk8s ctr images import -
+    - sudo microk8s kubectl -n medivista rollout restart deploy/ai-web
+    - sudo microk8s kubectl -n medivista rollout status deploy/ai-web --timeout=300s
