@@ -160,13 +160,14 @@ pub fn routes_halaman(route: &mut Router) {
     // Marketing publik di / (semua orang, tanpa kartu saldo/dasbor).
     route.get("/", beranda_marketing);
 
-    // Redirect permanen path lama → area platform.
-    route.permanent_redirect("/chat", "/platform/chat");
+    // Redirect permanen path lama → letak baru.
+    route.permanent_redirect("/platform/chat", "/chat");
     route.permanent_redirect("/pemakaian", "/platform/pemakaian");
     route.permanent_redirect("/tagihan", "/platform/tagihan");
 
-    // Area platform: /platform/chat publik; sisanya wajib sesi.
-    route.get("/platform/chat", halaman_chat);
+    // Konsol chat di /chat (publik: tamu = guest, masuk = workspace penuh);
+    // sisanya wajib sesi.
+    route.get("/chat", halaman_chat);
     route.middleware(Authenticate).group(|route| {
         route.get("/platform", dasbor_platform);
         route.get("/platform/pemakaian", halaman_pemakaian);

@@ -67,7 +67,7 @@ export default function Home() {
                         Mulai gratis
                     </Link>
                     <Link
-                        href="/platform/chat"
+                        href="/chat"
                         className="rounded-xl border border-black/15 px-7 py-3.5 text-sm font-semibold text-[#0d1218] hover:border-[#14b8a6]/60"
                     >
                         Coba tanpa akun
@@ -220,7 +220,7 @@ export default function Home() {
                             Mulai gratis
                         </Link>
                         <Link
-                            href="/platform/chat"
+                            href="/chat"
                             className="rounded-xl border border-[#263444] px-7 py-3.5 text-sm font-semibold text-[#dde5ed] hover:border-[#14b8a6]/60"
                         >
                             Coba sebagai tamu

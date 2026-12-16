@@ -88,13 +88,13 @@ export default function Dashboard({ usage }: { usage?: AiUsage | null }) {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Aksi cepat</p>
                 <div className="mt-3 flex flex-wrap gap-3">
                     <Link
-                        href="/platform/chat?tool=documents"
+                        href="/chat?tool=documents"
                         className="rounded-lg bg-[#0d9488] px-4 py-2.5 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6]"
                     >
                         Mulai chat Dokumen
                     </Link>
                     <Link
-                        href="/platform/chat?tool=medical"
+                        href="/chat?tool=medical"
                         className="rounded-lg border border-[#f59e0b]/50 px-4 py-2.5 text-sm font-semibold text-[#fcd34d] hover:bg-[#f59e0b]/10"
                     >
                         Mulai chat Medis

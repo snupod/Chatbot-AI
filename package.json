@@ -1,4 +1,6 @@
 {
+    "name": "ai-server",
+    "version": "0.3.0-alpha.1",
     "private": true,
     "type": "module",
     "scripts": {

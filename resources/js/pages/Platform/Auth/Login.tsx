@@ -89,7 +89,7 @@ export default function Login() {
             </p>
             <p className="mt-2 text-center text-xs text-[#5b6b7d]">
                 Tamu tetap bisa mencoba{' '}
-                <Link className="underline underline-offset-2" href="/platform/chat">
+                <Link className="underline underline-offset-2" href="/chat">
                     chat di /chat
                 </Link>
                 .

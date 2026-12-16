@@ -7,7 +7,7 @@ import { formatMicro } from '../lib/format';
 
 const NAV = [
     { href: '/platform', label: 'Dasbor' },
-    { href: '/platform/chat', label: 'Chat' },
+    { href: '/chat', label: 'Chat' },
     { href: '/platform/pemakaian', label: 'Pemakaian' },
     { href: '/platform/tagihan', label: 'Tagihan' },
     { href: '/platform/pengaturan', label: 'Pengaturan' },
