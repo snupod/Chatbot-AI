@@ -93,10 +93,7 @@ async fn sukses_beranda_marketing_render_tamu_dan_pengguna(app: Application) -> 
 #[laravel::test]
 async fn sukses_chat_halaman_publik_guest_dengan_prop_tool(app: Application) -> laravel::Result<()> {
     // Publik: tamu tanpa sesi tetap melihat konsol (mode guest).
-    app.get("/chat")
-        .await
-        .assert_inertia()
-        .component("Platform/Chat/Index");
+    app.get("/chat").await.assert_inertia().component("Platform/Chat/Index");
     // Prop tool dari query; auth.user kosong untuk tamu.
     let dengan_tool = app.get("/chat?tool=medical").await;
     dengan_tool
@@ -115,10 +112,7 @@ async fn alur_chat_halaman_workspace_pengguna_masuk(app: Application) -> laravel
     let masuk = masuk(&app, &siswa).await?;
 
     // ?sesi= dibawa ke props agar klien membuka sesi itu.
-    let halaman = app
-        .get("/chat?tool=documents&sesi=12")
-        .with_cookies_from(&masuk)
-        .await;
+    let halaman = app.get("/chat?tool=documents&sesi=12").with_cookies_from(&masuk).await;
     halaman
         .assert_inertia()
         .component("Platform/Chat/Index")

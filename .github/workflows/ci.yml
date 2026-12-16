@@ -21,7 +21,7 @@ jobs:
                 image: mariadb:13.1
                 env:
                     MARIADB_ROOT_PASSWORD: root
-                    MARIADB_ROOT_HOST: "%"
+                    MARIADB_ROOT_HOST: '%'
                     MARIADB_DATABASE: ai_platform
                 ports:
                     - 3306:3306
