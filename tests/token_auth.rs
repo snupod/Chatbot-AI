@@ -198,3 +198,43 @@ async fn sukses_cookie_sesi_web_tetap_dikenali_di_guard_token(app: Application) 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn alur_akun_token_api_terbit_pakai_cabut(app: Application) -> laravel::Result<()> {
+    let user = pengguna_uji().await?;
+
+    // Alur penuh token bearer: terbit dari kredensial → pakai di grup api
+    // (AI) → cabut → token mati.
+    let token = token_diterbitkan(&app, &user).await;
+    app.get("/api/ai/sessions")
+        .header("authorization", bearer(&token))
+        .await
+        .assert_ok();
+    app.delete("/api/auth/token")
+        .header("authorization", bearer(&token))
+        .await
+        .assert_ok()
+        .assert_json_path("success", true);
+    app.get("/api/ai/sessions")
+        .header("authorization", bearer(&token))
+        .await
+        .assert_unauthorized();
+    app.assert_database_count("api_tokens", 0).await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn peringatan_akun_token_api_tanpa_peringatan(app: Application) -> laravel::Result<()> {
+    let user = pengguna_uji().await?;
+
+    // Terbitan normal tanpa peringatan: token tanpa umur bawaan, DB hanya
+    // menyimpan hash (bukan plaintext), last_used_at belum tersentuh.
+    let token = token_diterbitkan(&app, &user).await;
+    let baris = ApiToken::first_where(ApiToken::user_id.eq(user.id))
+        .await?
+        .expect("baris token tersimpan");
+    assert!(baris.expires_at.is_none(), "tanpa kedaluwarsa bawaan");
+    assert_ne!(baris.token_hash, token, "DB menyimpan hash");
+    assert!(baris.last_used_at.is_none(), "belum dipakai berarti belum disentuh");
+    Ok(())
+}

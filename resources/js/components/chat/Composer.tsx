@@ -180,7 +180,7 @@ export function Composer({ disabled, streaming, isGuest, usage, onStop, onSend }
             {isGuest && (
                 <div className="mt-2 text-center text-[11px] text-[#8494a5]">
                     Mode tamu: kuota terbatas per IP, riwayat tidak tersimpan.{' '}
-                    <a href="/login" className="text-[#2dd4bf] underline underline-offset-2">
+                    <a href="/platform/login" className="text-[#2dd4bf] underline underline-offset-2">
                         Masuk
                     </a>{' '}
                     untuk workspace penuh.

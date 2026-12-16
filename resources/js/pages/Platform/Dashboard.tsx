@@ -1,53 +1,16 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
-import { formatIDR, formatMicro, formatNumber } from '../lib/format';
-import type { AiUsage, PageProps } from '../types';
-import { usePage } from '@inertiajs/react';
+import { formatIDR, formatMicro, formatNumber } from '../../lib/format';
+import type { AiUsage, PageProps } from '../../types';
 
 /**
- * Dasbor `/`: pengguna masuk melihat kartu saldo/pemakaian/langganan +
- * aksi cepat; tamu melihat kartu ajakan masuk (chat tamu tetap tersedia).
+ * Dasbor `/platform` (wajib sesi): kartu saldo/pemakaian/langganan + aksi
+ * cepat. Tamu dialihkan ke /platform/login oleh middleware Authenticate.
  */
 export default function Dashboard({ usage }: { usage?: AiUsage | null }) {
-    const { auth, name } = usePage<PageProps>().props;
-    const user = auth?.user ?? null;
-
-    if (!user) {
-        return (
-            <div className="py-10">
-                <div className="panel mx-auto max-w-2xl p-8 text-center">
-                    <span className="inline-block rounded-full border border-[#1c2735] bg-[#0d1218] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#2dd4bf]">
-                        {name ?? 'Arjuna AI'}
-                    </span>
-                    <h1 className="mt-4 text-2xl font-bold">Konsol AI untuk dokumen &amp; rekam medis</h1>
-                    <p className="mt-3 text-sm leading-6 text-[#8494a5]">
-                        Masuk untuk menyimpan riwayat percakapan, memantau kuota/token/biaya, mengelola langganan Pro,
-                        dan top-up saldo. Belum punya akun? Coba mode tamu di /chat.
-                    </p>
-                    <div className="mt-6 flex items-center justify-center gap-3">
-                        <Link
-                            href="/login"
-                            className="rounded-lg bg-[#0d9488] px-5 py-2.5 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6]"
-                        >
-                            Masuk
-                        </Link>
-                        <Link
-                            href="/register"
-                            className="rounded-lg border border-[#263444] px-5 py-2.5 text-sm font-semibold text-[#aebccb] hover:border-[#14b8a6]/60"
-                        >
-                            Daftar
-                        </Link>
-                        <Link
-                            href="/chat"
-                            className="rounded-lg border border-[#263444] px-5 py-2.5 text-sm font-semibold text-[#aebccb] hover:border-[#14b8a6]/60"
-                        >
-                            Coba sebagai tamu
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        );
-    }
+    const { auth } = usePage<PageProps>().props;
+    const user = auth?.user;
+    if (!user) return null; // Halaman wajib sesi — tamu tak pernah sampai sini.
 
     const proAktif = usage?.plan === 'pro' && usage?.pro.active;
 
@@ -74,7 +37,7 @@ export default function Dashboard({ usage }: { usage?: AiUsage | null }) {
                         {usage ? `${formatIDR(usage.balance)} dipakai untuk pesan berbayar` : 'Memuat…'}
                     </p>
                     <Link
-                        href="/tagihan"
+                        href="/platform/tagihan"
                         className="mt-3 inline-block text-xs font-semibold text-[#2dd4bf] hover:underline"
                     >
                         Top-up saldo →
@@ -92,7 +55,7 @@ export default function Dashboard({ usage }: { usage?: AiUsage | null }) {
                             : 'Memuat…'}
                     </p>
                     <Link
-                        href="/pemakaian"
+                        href="/platform/pemakaian"
                         className="mt-3 inline-block text-xs font-semibold text-[#2dd4bf] hover:underline"
                     >
                         Detail pemakaian →
@@ -113,7 +76,7 @@ export default function Dashboard({ usage }: { usage?: AiUsage | null }) {
                             : 'Upgrade untuk pesan tanpa batas kuota harian'}
                     </p>
                     <Link
-                        href="/tagihan"
+                        href="/platform/tagihan"
                         className="mt-3 inline-block text-xs font-semibold text-[#2dd4bf] hover:underline"
                     >
                         Paket &amp; upgrade →
@@ -125,19 +88,19 @@ export default function Dashboard({ usage }: { usage?: AiUsage | null }) {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Aksi cepat</p>
                 <div className="mt-3 flex flex-wrap gap-3">
                     <Link
-                        href="/chat?tool=documents"
+                        href="/platform/chat?tool=documents"
                         className="rounded-lg bg-[#0d9488] px-4 py-2.5 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6]"
                     >
                         Mulai chat Dokumen
                     </Link>
                     <Link
-                        href="/chat?tool=medical"
+                        href="/platform/chat?tool=medical"
                         className="rounded-lg border border-[#f59e0b]/50 px-4 py-2.5 text-sm font-semibold text-[#fcd34d] hover:bg-[#f59e0b]/10"
                     >
                         Mulai chat Medis
                     </Link>
                     <Link
-                        href="/tagihan"
+                        href="/platform/tagihan"
                         className="rounded-lg border border-[#263444] px-4 py-2.5 text-sm font-semibold text-[#aebccb] hover:border-[#14b8a6]/60"
                     >
                         Top-up / Upgrade

@@ -8,7 +8,7 @@
 use serde_json::json;
 
 use app::modules::chat::actions::parse_balasan_layanan;
-use app::modules::chat::domain::tamu::{MAKS_TAMU, boleh_tamu, kunci_tamu};
+use app::modules::chat::domain::tamu::{MAKS_TAMU, UMUR_KUNCI_TAMU_DTK, boleh_tamu, kunci_tamu};
 
 #[test]
 fn alur_chat_relay() {
@@ -74,6 +74,17 @@ fn alur_chat_tamu() {
     );
     assert!(boleh_tamu(1));
     assert!(boleh_tamu(MAKS_TAMU));
+}
+
+#[test]
+fn sukses_chat_tamu_kuota_lima() {
+    // Lima pesan pertama lewat (kontrak kuota tamu 5/IP/hari), kenaikan
+    // ke-6 ditolak; umur kunci 24 jam + margin.
+    for i in 1..=MAKS_TAMU {
+        assert!(boleh_tamu(i));
+    }
+    assert!(!boleh_tamu(MAKS_TAMU + 1));
+    assert_eq!(UMUR_KUNCI_TAMU_DTK, 25 * 3600);
 }
 
 #[test]

@@ -25,25 +25,27 @@ bagian identitas (user/token API), jalur AI modul pembayaran LMS, dan
 | UI Inertia (konsol chat + streaming + markdown) | - | Selesai | port Projects/AI; dependensi react-markdown, remark-gfm, lucide-react, clsx, tailwind-merge |
 | Test web: tests/akun_web.rs (8) + tests/chat_web.rs (8) | - | Selesai | termasuk smoke streaming delta→done via sesi web |
 | Git init + commit + tag v0.1.0-alpha.1 + push snupod/ai-server | - | Selesai | single-branch main |
+| Halaman marketing publik `/` + area `/platform` (restukturisasi rute) | - | Selesai | #004 path lama → 301; auth & dasbor pindah ke /platform |
+| Suite performa tests/performa (12 proses) + helper src/testing/performa.rs | - | Selesai | #004 memulihkan matriks_uji yang rusak sejak b5be079 |
 
 ## Daftar proses per modul
 
 | ID | Proses | Status | Alur | Sukses | Gagal | Peringatan | Performa | Catatan |
 |---|---|---|---|---|---|---|---|---|
-| akun_daftar | Pendaftaran akun publik | Selesai | ✓ | - | ✓ | ✓ | - | #001 register langsung terverifikasi |
-| akun_masuk | Masuk & keluar sesi | Selesai | ✓ | ✓ | ✓ | ✓ | - | #001 domain murni + web sesi |
-| akun_profil | Profil sendiri & ganti kata sandi | Selesai | ✓ | ✓ | ✓ | ✓ | - | #001 domain + HTTP + web |
-| akun_token_api | Token API bearer untuk Web AI | Selesai | - | ✓ | ✓ | - | - | #001 token_auth diporting |
-| chat_sesi | Sesi AI: CRUD milik sendiri dan relay pesan | Selesai | ✓ | ✓ | ✓ | ✓ | - | #002 |
-| chat_relay | Relay pesan ke layanan AI eksternal per tool | Selesai | ✓ | ✓ | ✓ | ✓ | - | #002 |
-| chat_tamu | Pesan tamu publik dengan kuota per IP | Selesai | ✓ | - | ✓ | ✓ | - | #002 |
-| chat_konsumsi | Konsumsi billing pesan: keputusan pro/gratis/debit | Selesai | ✓ | ✓ | ✓ | ✓ | - | #002 |
-| chat_token | Estimasi token dan biaya pesan per 1M token | Selesai | ✓ | ✓ | ✓ | ✓ | - | #002 |
-| chat_harga | Pengaturan harga dan produk AI (admin) | Selesai | ✓ | ✓ | ✓ | ✓ | - | #002 |
+| akun_daftar | Pendaftaran akun publik | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #001 register langsung terverifikasi |
+| akun_masuk | Masuk & keluar sesi | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #001 domain murni + web sesi |
+| akun_profil | Profil sendiri & ganti kata sandi | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #001 domain + HTTP + web |
+| akun_token_api | Token API bearer untuk Web AI | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #001 token_auth diporting |
+| chat_sesi | Sesi AI: CRUD milik sendiri dan relay pesan | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
+| chat_relay | Relay pesan ke layanan AI eksternal per tool | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
+| chat_tamu | Pesan tamu publik dengan kuota per IP | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
+| chat_konsumsi | Konsumsi billing pesan: keputusan pro/gratis/debit | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
+| chat_token | Estimasi token dan biaya pesan per 1M token | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
+| chat_harga | Pengaturan harga dan produk AI (admin) | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
 | chat_pembayaran | Checkout AI: order, Midtrans Snap/mock, dev-settle | Berjalan | ✓ | ✓ | ✓ | ✓ | - | #003 |
 | chat_webhook | Webhook gateway: tanda tangan SHA-512, pemetaan & transisi status | Berjalan | ✓ | ✓ | ✓ | ✓ | - | #003 |
-| chat_invoice | Invoice: nomor deterministik, PDF minimal, antrean email | Selesai | ✓ | ✓ | ✓ | ✓ | - | #003 |
-| chat_pemenuhan | Pemenuhan order AI: langganan & top-up idempoten | Selesai | ✓ | ✓ | ✓ | ✓ | - | #002 |
+| chat_invoice | Invoice: nomor deterministik, PDF minimal, antrean email | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #003 |
+| chat_pemenuhan | Pemenuhan order AI: langganan & top-up idempoten | Selesai | ✓ | ✓ | ✓ | ✓ | ✓ | #002 |
 
 ## Keputusan port
 
@@ -81,3 +83,21 @@ bagian identitas (user/token API), jalur AI modul pembayaran LMS, dan
 
 - `CATATAN/CATATAN-pertama.md` — catatan port perdana (backend).
 - `CATATAN/CATATAN-ui.md` — catatan UI Inertia full-stack.
+- `CATATAN/CATATAN-marketing-platform.md` — catatan marketing `/` + area `/platform`.
+
+## Keputusan restrukturisasi rute (#004)
+
+1. **`/` = marketing publik** (semua orang, tanpa kartu billing/dasbor);
+   seluruh halaman aplikasi di area `/platform` (login, register, logout,
+   dasbor, chat, pemakaian, tagihan + checkout/settle, pengaturan +
+   profil/sandi). Path lama → 301 permanen (`route.permanent_redirect`);
+   POST lama tidak dipertahankan.
+2. **Dasbor `/platform` wajib sesi** dan ditandai `page(home)`; kartu ajakan
+   tamu di Dashboard.tsx dihapus (tamunya diarahkan marketing/chat guest).
+   Fallback intended login kini `/platform`.
+3. **Tema marketing terang** (kontras elegan gaya openai.com) — shell
+   platform tetap gelap; brand teal + wordmark "Arjuna AI" dipertahankan.
+4. **Suite performa porting** (`tests/performa/`, `#[ignore]`, release
+   terpisah) + test kategori kurang — memulihkan `matriks_uji` yang sudah
+   gagal di komit `b5be079` (status `Selesai` diangkat tanpa testnya);
+   centang `TUGAS.md` disesuaikan kenyataan.

@@ -6,15 +6,17 @@ import type { PageProps } from '../types';
 import { formatMicro } from '../lib/format';
 
 const NAV = [
-    { href: '/chat', label: 'Chat' },
-    { href: '/pemakaian', label: 'Pemakaian' },
-    { href: '/tagihan', label: 'Tagihan' },
-    { href: '/pengaturan', label: 'Pengaturan' },
+    { href: '/platform', label: 'Dasbor' },
+    { href: '/platform/chat', label: 'Chat' },
+    { href: '/platform/pemakaian', label: 'Pemakaian' },
+    { href: '/platform/tagihan', label: 'Tagihan' },
+    { href: '/platform/pengaturan', label: 'Pengaturan' },
 ];
 
 /**
- * Shell platform gelap: wordmark "Arjuna AI", nav utama, chip akun dengan
- * saldo monospace, tombol keluar. Banner flash tampil di bawah topbar.
+ * Shell platform gelap (area /platform): wordmark "Arjuna AI", nav internal,
+ * chip akun dengan saldo monospace, tombol keluar. Banner flash tampil di
+ * bawah topbar.
  */
 export default function AppLayout({ children }: { children: ReactNode }) {
     const { props } = usePage<PageProps>();
@@ -101,14 +103,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                             )}
                                         </div>
                                         <Link
-                                            href="/pengaturan"
+                                            href="/platform/pengaturan"
                                             className="block rounded-lg px-2.5 py-1.5 text-xs text-[#aebccb] hover:bg-[#151d29]"
                                             role="menuitem"
                                         >
                                             Pengaturan akun
                                         </Link>
                                         <Link
-                                            href="/logout"
+                                            href="/platform/logout"
                                             method="post"
                                             as="button"
                                             className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[#fda4af] hover:bg-[#151d29]"
@@ -122,13 +124,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         ) : (
                             <div className="flex items-center gap-2">
                                 <Link
-                                    href="/login"
+                                    href="/platform/login"
                                     className="rounded-lg px-3 py-1.5 text-sm text-[#aebccb] hover:text-[#dde5ed]"
                                 >
                                     Masuk
                                 </Link>
                                 <Link
-                                    href="/register"
+                                    href="/platform/register"
                                     className="rounded-lg bg-[#0d9488] px-3 py-1.5 text-sm font-semibold text-[#06251f] hover:bg-[#14b8a6]"
                                 >
                                     Daftar

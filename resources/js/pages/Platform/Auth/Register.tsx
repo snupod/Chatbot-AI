@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { Link, useForm, type ResolvedComponent } from '@inertiajs/react';
 
-import AuthLayout from '../../Layouts/AuthLayout';
+import AuthLayout from '../../../Layouts/AuthLayout';
 import PasswordInput from './PasswordInput';
 
 /** Halaman pendaftaran: akun baru langsung aktif (tanpa verifikasi email). */
@@ -15,7 +15,7 @@ export default function Register() {
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        post('/register');
+        post('/platform/register');
     };
 
     return (
@@ -111,7 +111,7 @@ export default function Register() {
             </form>
             <p className="mt-4 text-center text-sm text-[#8494a5]">
                 Sudah punya akun?{' '}
-                <Link className="text-[#2dd4bf] underline underline-offset-2" href="/login">
+                <Link className="text-[#2dd4bf] underline underline-offset-2" href="/platform/login">
                     Masuk di sini
                 </Link>
             </p>

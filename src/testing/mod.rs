@@ -1,6 +1,7 @@
 pub mod batas_framework;
 pub mod batas_modul;
 pub mod matriks_uji;
+pub mod performa;
 
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;

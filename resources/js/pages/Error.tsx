@@ -18,7 +18,7 @@ export default function Error({ error }: Props) {
                     href="/"
                     className="mt-6 inline-block rounded-lg bg-[#0d9488] px-5 py-2.5 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6]"
                 >
-                    Kembali ke dasbor
+                    Kembali ke beranda
                 </Link>
             </main>
         </div>

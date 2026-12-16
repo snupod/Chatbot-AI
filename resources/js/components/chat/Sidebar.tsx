@@ -242,7 +242,7 @@ export function Sidebar({
                             </div>
                         </div>
                         <Link
-                            href="/logout"
+                            href="/platform/logout"
                             method="post"
                             as="button"
                             className="flex-none rounded-md border border-[#263444] px-2 py-1 text-[11px] text-[#8494a5] hover:border-[#f43f5e]/60 hover:text-[#fda4af]"
@@ -254,7 +254,7 @@ export function Sidebar({
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] text-[#5b6b7d]">Mode tamu</span>
                         <Link
-                            href="/login"
+                            href="/platform/login"
                             className="rounded-md bg-[#0d9488] px-2.5 py-1 text-[11px] font-semibold text-[#06251f] hover:bg-[#14b8a6]"
                         >
                             Masuk

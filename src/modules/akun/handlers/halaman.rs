@@ -21,9 +21,9 @@ use super::pengguna::UbahSaya;
 
 /// Kunci sesi intended framework (`laravel-rust-http` auth::INTENDED, 0.3.0 —
 /// const tidak pub, sama seperti pola LMS). `Redirect::intended` hanya bisa
-/// memakai fallback handler terdaftar; fallback `/` di sini adalah halaman
-/// dasbor modul chat, jadi intended dibaca manual lalu hanya path-nya yang
-/// dipakai (aman origin).
+/// memakai fallback handler terdaftar; fallback `/platform` di sini adalah
+/// halaman dasbor modul chat, jadi intended dibaca manual lalu hanya path-nya
+/// yang dipakai (aman origin).
 const KUNCI_INTENDED: &str = "url.intended";
 
 /// Ambil path dari URL intended (absolut same-origin atau path), tolak sisanya.
@@ -42,7 +42,7 @@ fn jalur_aman(url: &str) -> Option<String> {
 }
 
 /// Halaman tujuan setelah masuk/daftar: intended aman (disimpan middleware
-/// Authenticate) atau dasbor `/`.
+/// Authenticate) atau dasbor platform `/platform`.
 fn tujuan_masuk(request: &Request) -> Redirect {
     if let Ok(session) = request.session()
         && let Some(url) = session.pull::<String>(KUNCI_INTENDED)
@@ -50,17 +50,19 @@ fn tujuan_masuk(request: &Request) -> Redirect {
     {
         return Redirect::to(path);
     }
-    Redirect::to("/")
+    Redirect::to("/platform")
 }
 
 // ---------------------------------------------------------------------------
 // Login
 // ---------------------------------------------------------------------------
 
-/// GET /login — halaman masuk (layout AuthLayout diatur per halaman di React).
+/// GET /platform/login — halaman masuk (kartu tengah minimal di atas latar
+/// platform; layout AuthLayout diatur per halaman di React). Ditandai
+/// `page(login)`: tujuan middleware Authenticate mengalihkan tamu.
 #[laravel::auth::page(login)]
 pub async fn tampil_login() -> Page {
-    inertia::render("Auth/Login", props! {})
+    inertia::render("Platform/Auth/Login", props! {})
 }
 
 /// POST /login — periksa kredensial lewat guard; akun nonaktif ditolak sesudah
@@ -87,10 +89,10 @@ pub async fn masuk_web(auth: Auth<User>, form: ValidRequest<Masuk>) -> laravel::
 // Register
 // ---------------------------------------------------------------------------
 
-/// GET /register — formulir nama/email/sandi (register langsung aktif,
-/// keputusan port: tanpa verifikasi email).
+/// GET /platform/register — formulir nama/email/sandi (register langsung
+/// aktif, keputusan port: tanpa verifikasi email).
 pub async fn tampil_register() -> Page {
-    inertia::render("Auth/Register", props! {})
+    inertia::render("Platform/Auth/Register", props! {})
 }
 
 /// POST /register — buat akun (langsung terverifikasi) lalu masuk sesi.
@@ -115,28 +117,29 @@ pub async fn daftar_web(auth: Auth<User>, form: ValidRequest<Daftar>) -> laravel
 // Logout
 // ---------------------------------------------------------------------------
 
-/// POST /logout — cabut sesi, kosongkan riwayat Inertia, kembali ke /login.
+/// POST /platform/logout — cabut sesi, kosongkan riwayat Inertia, kembali ke
+/// /platform/login.
 pub async fn keluar_web(auth: Auth<User>) -> laravel::Result<Redirect> {
     auth.logout().await?;
     inertia::clear_history()?;
-    Ok(Redirect::to("/login").with("success", "Anda telah keluar."))
+    Ok(Redirect::to("/platform/login").with("success", "Anda telah keluar."))
 }
 
 // ---------------------------------------------------------------------------
 // Pengaturan: profil & ganti sandi
 // ---------------------------------------------------------------------------
 
-/// GET /pengaturan — halaman profil & ganti sandi (wajib sesi).
+/// GET /platform/pengaturan — halaman profil & ganti sandi (wajib sesi).
 pub async fn tampil_pengaturan(Authenticated(user): Authenticated<User>) -> Page {
     inertia::render(
-        "Pengaturan/Index",
+        "Platform/Pengaturan/Index",
         props! {
             profil => actions::aman(&user),
         },
     )
 }
 
-/// POST /pengaturan/profil — ubah profil sendiri (field hadir = diubah).
+/// POST /platform/pengaturan/profil — ubah profil sendiri (field hadir = diubah).
 pub async fn ubah_profil_web(
     Authenticated(user): Authenticated<User>,
     form: ValidRequest<UbahSaya>,
@@ -148,7 +151,7 @@ pub async fn ubah_profil_web(
         avatar_url: form.avatar_url.present().cloned(),
     };
     match actions::ubah_profil(user.id, ubah).await {
-        Ok(_pengguna) => Ok(Redirect::to("/pengaturan").with("success", "Profil diperbarui.")),
+        Ok(_pengguna) => Ok(Redirect::to("/platform/pengaturan").with("success", "Profil diperbarui.")),
         Err(galat) => invalid!(name => galat.to_string()),
     }
 }
@@ -165,26 +168,32 @@ pub async fn ganti_sandi_web(auth: Auth<User>, form: ValidRequest<GantiSandi>) -
     }
     auth.update_password(&form.new_password).await?;
     actions::tandai_sandi_diatur(user.id).await?;
-    Ok(Redirect::to("/pengaturan").with("success", "Kata sandi diperbarui."))
+    Ok(Redirect::to("/platform/pengaturan").with("success", "Kata sandi diperbarui."))
 }
 
-/// Rute halaman web modul akun (didaftarkan di `routes/web.rs`).
+/// Rute halaman web modul akun (didaftarkan di `routes/web.rs`). Area platform
+/// di bawah prefix `/platform`; path lama → 301 ke path baru.
 pub fn routes_halaman(route: &mut Router) {
-    route.get("/login", tampil_login);
+    route.get("/platform/login", tampil_login);
     route
-        .post("/login", masuk_web)
+        .post("/platform/login", masuk_web)
         .middleware(Throttle::per_minute(5).bucket("akun-masuk-web"));
     route
-        .get("/register", tampil_register)
+        .get("/platform/register", tampil_register)
         .middleware(laravel::auth::RedirectIfAuthenticated);
     route
-        .post("/register", daftar_web)
+        .post("/platform/register", daftar_web)
         .middleware(Throttle::per_minute(5).bucket("akun-daftar-web"));
-    route.post("/logout", keluar_web);
+    route.post("/platform/logout", keluar_web);
 
     route.middleware(laravel::auth::Authenticate).group(|route| {
-        route.get("/pengaturan", tampil_pengaturan);
-        route.post("/pengaturan/profil", ubah_profil_web);
-        route.post("/pengaturan/sandi", ganti_sandi_web);
+        route.get("/platform/pengaturan", tampil_pengaturan);
+        route.post("/platform/pengaturan/profil", ubah_profil_web);
+        route.post("/platform/pengaturan/sandi", ganti_sandi_web);
     });
+
+    // Path lama: tautan lama tidak mati (301 permanen).
+    route.permanent_redirect("/login", "/platform/login");
+    route.permanent_redirect("/register", "/platform/register");
+    route.permanent_redirect("/pengaturan", "/platform/pengaturan");
 }

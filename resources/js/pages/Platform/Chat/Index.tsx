@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, usePage, type ResolvedComponent } from '@inertiajs/react';
 
-import { Composer } from '../../components/chat/Composer';
-import { Sidebar } from '../../components/chat/Sidebar';
-import { Thread } from '../../components/chat/Thread';
-import { StreamUnavailable, streamChatMessage } from '../../lib/stream';
+import { Composer } from '../../../components/chat/Composer';
+import { Sidebar } from '../../../components/chat/Sidebar';
+import { Thread } from '../../../components/chat/Thread';
+import { StreamUnavailable, streamChatMessage } from '../../../lib/stream';
 import {
     TAMU_KUOTA,
     clearAllSessions,
@@ -14,9 +14,9 @@ import {
     getUsage,
     guestMessage,
     listSessions,
-} from '../../lib/api';
-import { toolConfig } from '../../lib/tools';
-import type { AiMessage, AiSessionSummary, AiToolId, AiUsage, PageProps } from '../../types';
+} from '../../../lib/api';
+import { toolConfig } from '../../../lib/tools';
+import type { AiMessage, AiSessionSummary, AiToolId, AiUsage, PageProps } from '../../../types';
 
 const GUEST_SESSION: AiMessage[] = [];
 
@@ -386,7 +386,7 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
                         Masuk dengan akun untuk melanjutkan, menyimpan riwayat, dan melihat kuota.
                     </p>
                     <Link
-                        href="/login"
+                        href="/platform/login"
                         className="mt-3 inline-block rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-semibold text-[#06251f] hover:bg-[#14b8a6]"
                     >
                         Masuk sekarang
@@ -442,7 +442,7 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
                         </p>
                         <p className="mt-0.5 text-[#fcd34d]/80">Top-up saldo atau aktifkan Pro untuk melanjutkan.</p>
                         <Link
-                            href="/tagihan"
+                            href="/platform/tagihan"
                             className="mt-2 inline-block rounded-lg bg-[#0d9488] px-3 py-1.5 text-[11px] font-semibold text-[#06251f] hover:bg-[#14b8a6]"
                         >
                             Lihat paket & top-up

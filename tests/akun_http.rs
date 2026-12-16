@@ -262,3 +262,24 @@ async fn sukses_cookie_sesi_web_tetap_dikenali_di_guard_token(app: Application) 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn sukses_akun_daftar_verifikasi_langsung(app: Application) -> laravel::Result<()> {
+    // Register lewat HTTP: akun langsung terverifikasi (keputusan port
+    // #001, tanpa challenge email).
+    app.post("/auth/register")
+        .json(json!({
+            "name": "Cici Uji",
+            "email": "cici-performa@Contoh.id",
+            "password": "sandi-rahasia",
+            "password_confirmation": "sandi-rahasia",
+        }))
+        .await
+        .assert_ok();
+    let user = User::first_where(User::email.eq("cici-performa@contoh.id"))
+        .await?
+        .expect("akun baru tersimpan");
+    assert!(user.email_verified_at.is_some(), "register langsung terverifikasi");
+    assert!(user.is_active);
+    Ok(())
+}

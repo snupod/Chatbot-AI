@@ -1,9 +1,12 @@
-//! Handler halaman web (Inertia) modul chat: dasbor, konsol chat, pemakaian,
-//! dan tagihan (paket, checkout page-handler, riwayat order).
+//! Handler halaman web (Inertia) modul chat: beranda marketing publik,
+//! dasbor, konsol chat, pemakaian, dan tagihan (paket, checkout page-handler,
+//! riwayat order).
 //!
-//! Handler tipis: memanggil actions modul ini; POST checkout mengikuti pola
-//! docs inertia — Snap nyata → `inertia::location` (pindah domain Midtrans),
-//! mode mock → kembali ke /tagihan dengan flash order dev-settle.
+//! Struktur: `/` = halaman marketing publik (semua orang, tanpa kartu
+//! billing); semua halaman aplikasi di area `/platform`. Handler tipis:
+//! memanggil actions modul ini; POST checkout mengikuti pola docs inertia —
+//! Snap nyata → `inertia::location` (pindah domain Midtrans), mode mock →
+//! kembali ke /platform/tagihan dengan flash order dev-settle.
 
 use laravel::auth::Authenticate;
 use laravel::http::middleware::Throttle;
@@ -18,17 +21,21 @@ use super::tagihan::{CheckoutMasuk, DevSettleMasuk};
 use crate::kernel::hasil::HasilProses;
 use crate::modules::akun::models::User;
 
-/// Halaman dasbor `/` (publik): pengguna masuk melihat kartu billing;
-/// tamu melihat kartu ajakan masuk (chat tamu tetap tersedia di /chat).
-pub async fn dasbor(request: Request) -> laravel::Result<Page> {
-    let user: Option<User> = request.user().await?;
-    let Some(user) = user else {
-        return Ok(inertia::render("Dashboard", props! {}));
-    };
+/// GET / — beranda marketing publik (gaya openai.com): hero produk, fitur,
+/// cara kerja, teaser harga, CTA daftar/masuk. Tanpa kartu billing/dasbor.
+pub async fn beranda_marketing() -> Page {
+    inertia::render("Marketing/Home", props! {})
+}
+
+/// GET /platform — dasbor platform (wajib sesi; tamu dialihkan ke halaman
+/// login oleh middleware Authenticate). Ditandai `page(home)`: tujuan
+/// RedirectIfAuthenticated bagi pengguna masuk yang membuka halaman auth.
+#[laravel::auth::page(home)]
+pub async fn dasbor_platform(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     match hasil(actions::usage_pengguna(user.id).await) {
-        Ok(usage) => Ok(inertia::render("Dashboard", props! { usage })),
+        Ok(usage) => Ok(inertia::render("Platform/Dashboard", props! { usage })),
         // Shared props tetap jalan tanpa data billing: dasbor tampil kosong.
-        Err(_) => Ok(inertia::render("Dashboard", props! {})),
+        Err(_) => Ok(inertia::render("Platform/Dashboard", props! {})),
     }
 }
 
@@ -39,11 +46,12 @@ pub struct HalamanChat {
     pub tool: Option<String>,
 }
 
-/// GET /chat — konsol chat (publik): tamu = mode guest, masuk = workspace
-/// penuh. Data workspace diambil klien lewat API JSON existing (sesi cookie).
+/// GET /platform/chat — konsol chat (publik): tamu = mode guest, masuk =
+/// workspace penuh. Data workspace diambil klien lewat API JSON existing
+/// (sesi cookie).
 pub async fn halaman_chat(Query(query): Query<HalamanChat>) -> Page {
     inertia::render(
-        "Chat/Index",
+        "Platform/Chat/Index",
         props! {
             tool => query.tool,
             sesi => query.sesi,
@@ -51,22 +59,23 @@ pub async fn halaman_chat(Query(query): Query<HalamanChat>) -> Page {
     )
 }
 
-/// GET /pemakaian — tabel pemakaian harian + ringkasan token/biaya (wajib sesi).
+/// GET /platform/pemakaian — tabel pemakaian harian + ringkasan token/biaya
+/// (wajib sesi).
 pub async fn halaman_pemakaian(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     Ok(inertia::render(
-        "Pemakaian/Index",
+        "Platform/Pemakaian/Index",
         props! {
             usage => hasil(actions::usage_pengguna(user.id).await)?,
         },
     ))
 }
 
-/// GET /tagihan — langganan aktif + paket + riwayat order (wajib sesi).
+/// GET /platform/tagihan — langganan aktif + paket + riwayat order (wajib sesi).
 pub async fn halaman_tagihan(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     let produk = hasil(actions::daftar_produk().await)?;
     let usage = hasil(actions::usage_pengguna(user.id).await)?;
     Ok(inertia::render(
-        "Tagihan/Index",
+        "Platform/Tagihan/Index",
         props! {
             products => produk,
             usage,
@@ -80,8 +89,9 @@ pub async fn halaman_tagihan(Authenticated(user): Authenticated<User>) -> larave
     ))
 }
 
-/// POST /tagihan/checkout — buat order AI: Snap nyata → pindah ke URL Snap;
-/// mock → kembali ke /tagihan dengan flash order (dev-settle tersedia).
+/// POST /platform/tagihan/checkout — buat order AI: Snap nyata → pindah ke URL
+/// Snap; mock → kembali ke /platform/tagihan dengan flash order (dev-settle
+/// tersedia).
 pub async fn checkout_web(
     Authenticated(user): Authenticated<User>,
     form: ValidRequest<CheckoutMasuk>,
@@ -100,7 +110,7 @@ pub async fn checkout_web(
         // Mock/dev: gateway belum diatur — flash order (dibaca middleware share
         // seperti flash success/error) supaya dev-settle bisa dipanggil dari
         // halaman yang sama, lalu kembali ke halaman tagihan.
-        Ok(Response::new(Redirect::to("/tagihan").with(
+        Ok(Response::new(Redirect::to("/platform/tagihan").with(
             "checkout",
             serde_json::json!({
                 "orderId": checkout.order_id,
@@ -130,31 +140,40 @@ fn url_snap(checkout: &actions::CheckoutDto) -> String {
     )
 }
 
-/// POST /tagihan/settle — selesaikan order manual (mode mock/dev), lalu
-/// pemenuhan langganan/topup jalan idempoten di actions.
+/// POST /platform/tagihan/settle — selesaikan order manual (mode mock/dev),
+/// lalu pemenuhan langganan/topup jalan idempoten di actions.
 pub async fn settle_web(
     Authenticated(user): Authenticated<User>,
     form: ValidRequest<DevSettleMasuk>,
 ) -> laravel::Result<Redirect> {
     let hasil = hasil(actions::dev_settle(user.id, &form.order_id).await)?;
-    Ok(Redirect::to("/tagihan").with(
+    Ok(Redirect::to("/platform/tagihan").with(
         "success",
         format!("Order {} telah diselesaikan ({}).", hasil.order_id, hasil.status),
     ))
 }
 
-/// Rute halaman web modul chat (didaftarkan di `routes/web.rs`).
+/// Rute halaman web modul chat (didaftarkan di `routes/web.rs`). Beranda
+/// marketing di `/`; seluruh halaman aplikasi di area `/platform`; path lama
+/// → 301 permanen agar tautan lama tidak mati.
 pub fn routes_halaman(route: &mut Router) {
-    route.get("/", dasbor);
+    // Marketing publik di / (semua orang, tanpa kartu saldo/dasbor).
+    route.get("/", beranda_marketing);
 
-    route.get("/chat", halaman_chat);
+    // Redirect permanen path lama → area platform.
+    route.permanent_redirect("/chat", "/platform/chat");
+    route.permanent_redirect("/pemakaian", "/platform/pemakaian");
+    route.permanent_redirect("/tagihan", "/platform/tagihan");
 
+    // Area platform: /platform/chat publik; sisanya wajib sesi.
+    route.get("/platform/chat", halaman_chat);
     route.middleware(Authenticate).group(|route| {
-        route.get("/pemakaian", halaman_pemakaian);
-        route.get("/tagihan", halaman_tagihan);
+        route.get("/platform", dasbor_platform);
+        route.get("/platform/pemakaian", halaman_pemakaian);
+        route.get("/platform/tagihan", halaman_tagihan);
         route
-            .post("/tagihan/checkout", checkout_web)
+            .post("/platform/tagihan/checkout", checkout_web)
             .middleware(Throttle::per_minute(10).bucket("chat-checkout-web"));
-        route.post("/tagihan/settle", settle_web);
+        route.post("/platform/tagihan/settle", settle_web);
     });
 }

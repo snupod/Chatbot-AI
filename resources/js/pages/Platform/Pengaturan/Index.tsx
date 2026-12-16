@@ -1,6 +1,6 @@
 import { Form, usePage } from '@inertiajs/react';
 
-import type { PageProps } from '../../types';
+import type { PageProps } from '../../../types';
 
 interface Profil {
     id: number;
@@ -36,7 +36,7 @@ export default function Index({ profil }: { profil: Profil }) {
 
             <section className="panel mt-5 p-5">
                 <h2 className="text-sm font-bold">Profil</h2>
-                <Form action="/pengaturan/profil" method="post" className="mt-4 space-y-4">
+                <Form action="/platform/pengaturan/profil" method="post" className="mt-4 space-y-4">
                     {({ errors, processing }) => (
                         <>
                             <div>
@@ -123,7 +123,7 @@ export default function Index({ profil }: { profil: Profil }) {
 
             <section className="panel mt-5 p-5">
                 <h2 className="text-sm font-bold">Ganti kata sandi</h2>
-                <Form action="/pengaturan/sandi" method="post" className="mt-4 space-y-4">
+                <Form action="/platform/pengaturan/sandi" method="post" className="mt-4 space-y-4">
                     {({ errors, processing }) => (
                         <>
                             {profil.hasUserPassword && (

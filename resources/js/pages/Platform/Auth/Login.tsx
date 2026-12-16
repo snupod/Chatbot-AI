@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { Link, useForm, type ResolvedComponent } from '@inertiajs/react';
 
-import AuthLayout from '../../Layouts/AuthLayout';
+import AuthLayout from '../../../Layouts/AuthLayout';
 import PasswordInput from './PasswordInput';
 
 /** Halaman masuk sesi platform AI (keputusan port: register langsung aktif). */
@@ -14,7 +14,7 @@ export default function Login() {
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        post('/login', { onFinish: () => reset('password') });
+        post('/platform/login', { onFinish: () => reset('password') });
     };
 
     return (
@@ -83,13 +83,13 @@ export default function Login() {
             </form>
             <p className="mt-4 text-center text-sm text-[#8494a5]">
                 Belum punya akun?{' '}
-                <Link className="text-[#2dd4bf] underline underline-offset-2" href="/register">
+                <Link className="text-[#2dd4bf] underline underline-offset-2" href="/platform/register">
                     Daftar di sini
                 </Link>
             </p>
             <p className="mt-2 text-center text-xs text-[#5b6b7d]">
                 Tamu tetap bisa mencoba{' '}
-                <Link className="underline underline-offset-2" href="/chat">
+                <Link className="underline underline-offset-2" href="/platform/chat">
                     chat di /chat
                 </Link>
                 .

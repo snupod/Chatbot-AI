@@ -1,6 +1,6 @@
-//! Feature test halaman web modul chat: dasbor, konsol chat publik,
-//! pemakaian, tagihan (checkout mock + settle), dan smoke streaming SSE
-//! lewat sesi web (guard token fallback cookie).
+//! Feature test halaman web modul chat: beranda marketing publik, dasbor
+//! platform, konsol chat publik, pemakaian, tagihan (checkout mock + settle),
+//! dan smoke streaming SSE lewat sesi web (guard token fallback cookie).
 
 use app::modules::akun::models::{Role, User};
 use app::modules::chat::models::{AiMessage, Order, PeranPesan};
@@ -36,7 +36,7 @@ async fn pengguna(role: Role) -> laravel::Result<User> {
 /// Masuk sesi web; balikkan tanggapan login (cookie sesi).
 async fn masuk(app: &Application, user: &User) -> laravel::Result<laravel::testing::TestResponse> {
     let masuk: laravel::testing::TestResponse = app
-        .post("/login")
+        .post("/platform/login")
         .form([("email", user.email.as_str()), ("password", "password")])
         .await;
     masuk.assert_redirect();
@@ -70,14 +70,38 @@ fn urai_sse(badan: &str) -> Vec<(String, String)> {
 }
 
 #[laravel::test]
+async fn sukses_beranda_marketing_render_tamu_dan_pengguna(app: Application) -> laravel::Result<()> {
+    // Tamu: beranda marketing publik di / — tanpa kartu billing/dasbor.
+    app.get("/").await.assert_inertia().component("Marketing/Home");
+
+    // Pengguna masuk: marketing sama (tanpa prop usage); dasbor kini di
+    // /platform, bukan di /.
+    let siswa = pengguna(Role::Student).await?;
+    let masuk = masuk(&app, &siswa).await?;
+    app.get("/")
+        .with_cookies_from(&masuk)
+        .await
+        .assert_inertia()
+        .component("Marketing/Home")
+        .missing("usage");
+
+    // Tamu yang membuka dasbor platform dialihkan ke halaman login platform.
+    app.get("/platform").await.assert_redirect_to("/platform/login");
+    Ok(())
+}
+
+#[laravel::test]
 async fn sukses_chat_halaman_publik_guest_dengan_prop_tool(app: Application) -> laravel::Result<()> {
     // Publik: tamu tanpa sesi tetap melihat konsol (mode guest).
-    app.get("/chat").await.assert_inertia().component("Chat/Index");
+    app.get("/platform/chat")
+        .await
+        .assert_inertia()
+        .component("Platform/Chat/Index");
     // Prop tool dari query; auth.user kosong untuk tamu.
-    let dengan_tool = app.get("/chat?tool=medical").await;
+    let dengan_tool = app.get("/platform/chat?tool=medical").await;
     dengan_tool
         .assert_inertia()
-        .component("Chat/Index")
+        .component("Platform/Chat/Index")
         .equals("tool", "medical");
     dengan_tool
         .assert_inertia()
@@ -91,10 +115,13 @@ async fn alur_chat_halaman_workspace_pengguna_masuk(app: Application) -> laravel
     let masuk = masuk(&app, &siswa).await?;
 
     // ?sesi= dibawa ke props agar klien membuka sesi itu.
-    let halaman = app.get("/chat?tool=documents&sesi=12").with_cookies_from(&masuk).await;
+    let halaman = app
+        .get("/platform/chat?tool=documents&sesi=12")
+        .with_cookies_from(&masuk)
+        .await;
     halaman
         .assert_inertia()
-        .component("Chat/Index")
+        .component("Platform/Chat/Index")
         .equals("tool", "documents")
         .equals("sesi", "12")
         .scope("auth.user", |user| user.equals("email", siswa.email.as_str()).etc());
@@ -106,10 +133,10 @@ async fn sukses_dasbor_authed_dengan_usage(app: Application) -> laravel::Result<
     let siswa = pengguna(Role::Student).await?;
     let masuk = masuk(&app, &siswa).await?;
 
-    let dasbor = app.get("/").with_cookies_from(&masuk).await;
+    let dasbor = app.get("/platform").with_cookies_from(&masuk).await;
     dasbor
         .assert_inertia()
-        .component("Dashboard")
+        .component("Platform/Dashboard")
         .has("usage")
         .has("auth.user.saldoMicro");
     dasbor
@@ -123,10 +150,10 @@ async fn sukses_pemakaian_halaman_authed(app: Application) -> laravel::Result<()
     let siswa = pengguna(Role::Student).await?;
     let masuk = masuk(&app, &siswa).await?;
 
-    let halaman = app.get("/pemakaian").with_cookies_from(&masuk).await;
+    let halaman = app.get("/platform/pemakaian").with_cookies_from(&masuk).await;
     halaman
         .assert_inertia()
-        .component("Pemakaian/Index")
+        .component("Platform/Pemakaian/Index")
         .scope("usage", |usage| {
             usage
                 .equals("tokenBreakdownToday.totalTokens", 0)
@@ -142,10 +169,10 @@ async fn alur_tagihan_checkout_mock_dan_settle(app: Application) -> laravel::Res
     let masuk = masuk(&app, &siswa).await?;
 
     // Halaman tagihan: produk (topup seed) + order deferred belum dimuat.
-    let halaman = app.get("/tagihan").with_cookies_from(&masuk).await;
+    let halaman = app.get("/platform/tagihan").with_cookies_from(&masuk).await;
     halaman
         .assert_inertia()
-        .component("Tagihan/Index")
+        .component("Platform/Tagihan/Index")
         .has("products")
         .has("usage")
         .missing("orders")
@@ -154,7 +181,7 @@ async fn alur_tagihan_checkout_mock_dan_settle(app: Application) -> laravel::Res
     // Checkout topup pertama (mock — gateway kosong): redirect ke /tagihan
     // dengan flash checkout (dibaca middleware share).
     let checkout = app
-        .post("/tagihan/checkout")
+        .post("/platform/tagihan/checkout")
         .with_cookies_from(&masuk)
         .form([("productId", "topup_25k")])
         .await;
@@ -170,18 +197,22 @@ async fn alur_tagihan_checkout_mock_dan_settle(app: Application) -> laravel::Res
         .await;
 
     // Flash checkout tiba di halaman /tagihan lewat shared props.
-    let halaman_setelah_checkout = app.get("/tagihan").with_cookies_from(&masuk).follow_redirects().await;
+    let halaman_setelah_checkout = app
+        .get("/platform/tagihan")
+        .with_cookies_from(&masuk)
+        .follow_redirects()
+        .await;
     halaman_setelah_checkout
         .assert_inertia()
         .equals("flash.checkout.orderId", order.order_id.as_str());
 
     // Settle manual (mock/dev): order lunas, saldo topup terkredit idempoten.
     let settle = app
-        .post("/tagihan/settle")
+        .post("/platform/tagihan/settle")
         .with_cookies_from(&masuk)
         .form([("orderId", order.order_id.as_str())])
         .await;
-    settle.assert_redirect_to("/tagihan");
+    settle.assert_redirect_to("/platform/tagihan");
     app.assert_database_has("orders", json!({ "order_id": order.order_id, "status": "settlement" }))
         .await;
     app.assert_database_has(
@@ -191,7 +222,7 @@ async fn alur_tagihan_checkout_mock_dan_settle(app: Application) -> laravel::Res
     .await;
 
     // Idempoten: settle ulang tidak menambah ledger kedua.
-    app.post("/tagihan/settle")
+    app.post("/platform/tagihan/settle")
         .with_cookies_from(&masuk)
         .form([("orderId", order.order_id.as_str())])
         .await;

@@ -1,7 +1,7 @@
 import { Deferred, Form, usePage } from '@inertiajs/react';
 
-import { formatIDR, formatDate } from '../../lib/format';
-import type { AiOrder, AiProduct, AiUsage, PageProps } from '../../types';
+import { formatIDR, formatDate } from '../../../lib/format';
+import type { AiOrder, AiProduct, AiUsage, PageProps } from '../../../types';
 
 /** Kartu satu paket dengan formulir checkout (Inertia <Form>, CSRF otomatis). */
 function PaketCard({ produk }: { produk: AiProduct }) {
@@ -32,7 +32,7 @@ function PaketCard({ produk }: { produk: AiProduct }) {
                     {produk.discountLabel}
                 </span>
             )}
-            <Form action="/tagihan/checkout" method="post" className="mt-4">
+            <Form action="/platform/tagihan/checkout" method="post" className="mt-4">
                 {({ processing }) => (
                     <>
                         <input type="hidden" name="productId" value={produk.id} />
@@ -83,7 +83,7 @@ export default function Index({
                         Gateway Midtrans belum diatur (.env kosong) — selesaikan order ini manual untuk mengaktifkan
                         pemenuhan langganan/topup.
                     </p>
-                    <Form action="/tagihan/settle" method="post" className="mt-3">
+                    <Form action="/platform/tagihan/settle" method="post" className="mt-3">
                         {({ processing }) => (
                             <>
                                 <input type="hidden" name="orderId" value={checkout.orderId} />

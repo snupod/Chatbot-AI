@@ -1,5 +1,5 @@
-import { formatIDR, formatNumber } from '../../lib/format';
-import type { AiUsage } from '../../types';
+import { formatIDR, formatNumber } from '../../../lib/format';
+import type { AiUsage } from '../../../types';
 
 /** Halaman pemakaian: ringkasan token/biaya + tabel pemakaian hari ini. */
 export default function Index({ usage }: { usage: AiUsage }) {
