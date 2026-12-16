@@ -1,31 +1,33 @@
 {
-  "name": "arjuna-ai-tools",
-  "private": true,
-  "version": "0.1.0-alpha.1",
-  "type": "module",
-  "description": "Arjuna Insight AI — workspace AI kesehatan dengan login & pembayaran menyatu ke LMS",
-  "scripts": {
-    "dev": "vite --port 5174",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
-    "preview": "vite preview --port 5174",
-    "lint": "oxlint src/",
-    "test:e2e": "node --test e2e/*.e2e.mjs"
-  },
-  "dependencies": {
-    "@radix-ui/react-tooltip": "^1.4.1",
-    "axios": "^1.21.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router": "^8.5.1",
-    "zustand": "^5.1.0"
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "oxlint": "^1.90.0",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6"
-  }
+    "name":  "arjuna-ai-tools",
+    "private":  true,
+    "version":  "0.2.0-alpha.1",
+    "type":  "module",
+    "description":  "Arjuna Insight AI — workspace AI kesehatan dengan login \u0026 pembayaran menyatu ke LMS",
+    "scripts":  {
+                    "dev":  "vite --port 5174",
+                    "build":  "tsc --noEmit \u0026\u0026 vite build",
+                    "typecheck":  "tsc --noEmit",
+                    "preview":  "vite preview --port 5174",
+                    "lint":  "oxlint src/",
+                    "test:e2e":  "node --test e2e/*.e2e.mjs"
+                },
+    "dependencies":  {
+                         "@radix-ui/react-tooltip":  "^1.4.1",
+                         "axios":  "^1.21.0",
+                         "react":  "^19.3.1",
+                         "react-dom":  "^19.3.1",
+                         "react-markdown":  "^10.1.0",
+                         "react-router":  "^8.5.1",
+                         "remark-gfm":  "^4.0.1",
+                         "zustand":  "^5.1.0"
+                     },
+    "devDependencies":  {
+                            "@types/react":  "^19.3.0",
+                            "@types/react-dom":  "^19.3.0",
+                            "@vitejs/plugin-react":  "^6.1.2",
+                            "oxlint":  "^1.90.0",
+                            "typescript":  "~7.0.2",
+                            "vite":  "^8.3.6"
+                        }
 }

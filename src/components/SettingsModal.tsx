@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useAuthStore, redirectToLmsLogin } from '../lib/auth-store.js';
+import { useAuthStore } from '../lib/auth-store.js';
 import { config } from '../lib/config.js';
 import { formatIDR } from '../lib/format.js';
 import { listOrders, type AiOrder } from '../lib/api.js';
@@ -344,9 +344,12 @@ export function SettingsModal() {
                       <button
                         type="button"
                         className="plan-action-btn primary"
-                        onClick={() => redirectToLmsLogin()}
+                        onClick={() => {
+                          setOpen(false);
+                          navigate('/login');
+                        }}
                       >
-                        Masuk / Daftar
+                        Masuk
                       </button>
                     </div>
                   </>
@@ -421,9 +424,12 @@ export function SettingsModal() {
                       <button
                         type="button"
                         className="plan-action-btn primary"
-                        onClick={() => redirectToLmsLogin()}
+                        onClick={() => {
+                          setOpen(false);
+                          navigate('/login');
+                        }}
                       >
-                        Masuk / Daftar
+                        Masuk
                       </button>
                     </div>
                   </>
@@ -535,7 +541,7 @@ export function SettingsModal() {
                 <ul className="set-list">
                   <li>Jangan unggah data pasien asli — gunakan data sintetis atau anonim.</li>
                   <li>Riwayat percakapan tersimpan di server LMS dan terikat pada akun Anda.</li>
-                  <li>Sesi masuk ditangani lewat LMS; token refresh diputar otomatis.</li>
+                  <li>Sesi masuk memakai token LMS yang tersimpan di perangkat ini; cabut token lewat tombol Keluar.</li>
                   <li>Keluar dari menu akun mengakhiri sesi AI Tools di perangkat ini.</li>
                 </ul>
               </>

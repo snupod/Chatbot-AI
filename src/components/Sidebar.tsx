@@ -22,6 +22,88 @@ const FILTER_DOT: Record<Exclude<HistoryFilter, 'all'>, string> = {
   medical: '#f2765c',
 };
 
+/** Baris riwayat: judul + badge tool + waktu + hapus (konfirmasi inline). */
+function HistoryItem({
+  title,
+  tool,
+  updatedAt,
+  createdAt,
+  active,
+  onOpen,
+  onDelete,
+}: {
+  title: string;
+  tool: string;
+  updatedAt?: string;
+  createdAt?: string;
+  active: boolean;
+  onOpen: () => void;
+  onDelete: () => void;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <div
+      className={`history-item${active ? ' active' : ''}`}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') onOpen();
+      }}
+    >
+      <div className="history-item-body">
+        <div className="history-item-title" title={title}>
+          {title}
+        </div>
+        <div className="history-item-meta">
+          <span
+            className={`tool-badge tool-badge-${tool === 'medical' ? 'medical' : 'documents'}`}
+          >
+            {TOOLS[tool as keyof typeof TOOLS]?.id === 'medical'
+              ? 'Medis'
+              : 'Dokumen'}
+          </span>
+          <span>{formatTimeAgo(updatedAt ?? createdAt)}</span>
+        </div>
+      </div>
+      {confirming ? (
+        <span className="history-confirm" onClick={(e) => e.stopPropagation()}>
+          <button
+            type="button"
+            className="history-confirm-yes"
+            onClick={() => {
+              setConfirming(false);
+              onDelete();
+            }}
+          >
+            Hapus
+          </button>
+          <button
+            type="button"
+            className="history-confirm-no"
+            onClick={() => setConfirming(false)}
+          >
+            Batal
+          </button>
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="history-item-del"
+          aria-label="Hapus percakapan"
+          title="Hapus percakapan"
+          onClick={(e) => {
+            e.stopPropagation();
+            setConfirming(true);
+          }}
+        >
+          ✕
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Sidebar({
   open,
   onToggle,
@@ -41,6 +123,7 @@ export function Sidebar({
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const filterRef = useRef<HTMLDivElement>(null);
 
   // Pintasan Ctrl/Cmd+K: buka pencarian percakapan.
@@ -79,8 +162,12 @@ export function Sidebar({
     }
   };
 
-  const filtered =
-    filter === 'all' ? sessions : sessions.filter((s) => s.tool === filter);
+  const q = query.trim().toLowerCase();
+  const filtered = sessions.filter(
+    (s) =>
+      (filter === 'all' || s.tool === filter) &&
+      (!q || s.title.toLowerCase().includes(q)),
+  );
 
   const applyFilter = (f: HistoryFilter) => {
     setFilter(f);
@@ -322,6 +409,39 @@ export function Sidebar({
           </div>
         </span>
       </div>
+      <div className="history-search">
+        <svg
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.3" y2="16.3" />
+        </svg>
+        <input
+          type="text"
+          value={query}
+          placeholder="Cari percakapan…"
+          aria-label="Cari percakapan"
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            className="history-search-clear"
+            aria-label="Bersihkan pencarian"
+            onClick={() => setQuery('')}
+          >
+            ✕
+          </button>
+        )}
+      </div>
       <div className="history-list" id="historyList">
         {!sessionsLoaded ? (
           <div className="history-empty">Memuat riwayat…</div>
@@ -329,53 +449,25 @@ export function Sidebar({
           <div className="history-empty">
             {sessions.length === 0
               ? 'Belum ada riwayat percakapan. Mulai percakapan baru untuk menyimpannya di sini.'
-              : 'Tidak ada percakapan untuk filter ini.'}
+              : q
+                ? 'Tidak ada percakapan yang cocok.'
+                : 'Tidak ada percakapan untuk filter ini.'}
           </div>
         ) : (
           filtered.map((s) => (
-            <div
+            <HistoryItem
               key={s.id}
-              className={`history-item${s.id === activeSessionId ? ' active' : ''}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => {
+              title={s.title}
+              tool={s.tool}
+              updatedAt={s.updatedAt}
+              createdAt={s.createdAt}
+              active={s.id === activeSessionId}
+              onOpen={() => {
                 void openSession(s.id);
                 closeSidebar();
               }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  void openSession(s.id);
-                  closeSidebar();
-                }
-              }}
-            >
-              <div className="history-item-body">
-                <div className="history-item-title" title={s.title}>
-                  {s.title}
-                </div>
-                <div className="history-item-meta">
-                  <span className="history-item-tool">
-                    {TOOLS[s.tool as keyof typeof TOOLS]?.id === 'medical'
-                      ? 'Rekam Medis'
-                      : 'Akreditasi'}
-                  </span>
-                  <span>·</span>
-                  <span>{formatTimeAgo(s.updatedAt ?? s.createdAt)}</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="history-item-del"
-                aria-label="Hapus percakapan"
-                title="Hapus percakapan"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void removeSession(s.id);
-                }}
-              >
-                ✕
-              </button>
-            </div>
+              onDelete={() => void removeSession(s.id)}
+            />
           ))
         )}
       </div>

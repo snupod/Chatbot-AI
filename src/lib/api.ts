@@ -1,68 +1,42 @@
-import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
+import axios, { AxiosError } from 'axios';
 import { config } from './config.js';
-import { getRefreshToken, setRefreshToken } from './token-store.js';
+import { clearToken, getToken } from './token-store.js';
 
 export const api = axios.create({
   baseURL: config.apiUrl,
   headers: { 'Content-Type': 'application/json' },
 });
 
-let accessToken: string | null = null;
-
-export function setAccessToken(token: string | null): void {
-  accessToken = token;
-}
-
-export function getAccessToken(): string | null {
-  return accessToken;
-}
+/** Event di window saat sesi berakhir (401 di tengah jalan); App mendengarkannya untuk ke form login. */
+export const AUTH_EXPIRED_EVENT = 'aitools:unauthorized';
 
 api.interceptors.request.use((cfg) => {
-  if (accessToken) {
+  const token = getToken();
+  if (token) {
     cfg.headers = cfg.headers ?? {};
     (cfg.headers as Record<string, string>)['Authorization'] =
-      `Bearer ${accessToken}`;
+      `Bearer ${token}`;
   }
   return cfg;
 });
 
-let refreshInFlight: Promise<string | null> | null = null;
-
-/** Refresh memakai token di body (cookie LMS lintas domain tidak terkirim). */
-async function refreshTokens(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
-  const { data } = await api.post<{
-    user: SafeUser;
-    accessToken: string;
-    refreshToken?: string;
-  }>('/auth/refresh', { refreshToken });
-  setAccessToken(data.accessToken);
-  if (data.refreshToken) setRefreshToken(data.refreshToken);
-  return data.accessToken;
-}
-
 api.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
-    const original = error.config as
-      | (AxiosRequestConfig & { _retried?: boolean })
-      | undefined;
+    const url = error.config?.url ?? '';
+    // /auth/* ditangani pemanggil (form login, boot, logout). Endpoint tamu publik
+    // memakai 401 untuk kuota habis — bukan sesi berakhir.
+    const isAuthCall = url.includes('/auth/');
+    const isGuestCall = url.includes('/ai/guest/');
     if (
       error.response?.status === 401 &&
-      original &&
-      !original._retried &&
-      !original.url?.includes('/auth/')
+      !isAuthCall &&
+      !isGuestCall &&
+      getToken()
     ) {
-      original._retried = true;
-      try {
-        refreshInFlight ??= refreshTokens().finally(() => {
-          refreshInFlight = null;
-        });
-        const token = await refreshInFlight;
-        if (token) return api.request(original);
-      } catch {
-        setRefreshToken(null);
+      clearToken();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
       }
     }
     throw error;
@@ -78,25 +52,42 @@ export interface SafeUser {
   role: string;
   bio?: string;
   avatarUrl?: string;
-  isActive: boolean;
+  isActive?: boolean;
 }
 
-export interface AuthPayload {
+/** Respons POST /auth/token dari LMS. */
+export interface TokenResponse {
+  token: string;
+  token_type: string;
   user: SafeUser;
-  accessToken: string;
-  accessTokenExpiresIn: number;
-  refreshToken: string;
 }
 
-/* ===== Auth (SSO exchange) ===== */
+/* ===== Auth (token LMS via form login aplikasi ini) ===== */
 
-export async function ssoExchange(
-  token: string,
-): Promise<AuthPayload> {
-  const { data } = await api.post<AuthPayload>('/auth/sso/exchange', {
-    token,
+/** Masuk dengan email + password akun LMS; 401 bila salah. */
+export async function loginWithPassword(
+  email: string,
+  password: string,
+): Promise<TokenResponse> {
+  const { data } = await api.post<TokenResponse>('/auth/token', {
+    email,
+    password,
   });
   return data;
+}
+
+/** Pulihkan user dari token tersimpan. Respons boleh polos atau terbungkus `{ user }`. */
+export async function fetchMe(): Promise<SafeUser> {
+  const { data } = await api.get<SafeUser | { user: SafeUser }>('/auth/me');
+  if (data && typeof data === 'object' && 'user' in data && data.user) {
+    return data.user;
+  }
+  return data as SafeUser;
+}
+
+/** Cabut token di server LMS (best-effort saat logout). */
+export async function revokeToken(): Promise<void> {
+  await api.delete('/auth/token');
 }
 
 /* ===== AI Workspace: sesi & pesan ===== */

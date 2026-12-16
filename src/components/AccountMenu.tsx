@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  useAuthStore,
-  redirectToLmsLogin,
-  redirectToLmsLoginAfterLogout,
-} from '../lib/auth-store.js';
+import { useAuthStore } from '../lib/auth-store.js';
 import { config } from '../lib/config.js';
 import { formatIDR } from '../lib/format.js';
 import { useWorkspaceStore } from '../store/workspace-store.js';
 import { Hint } from './Hint.js';
+
+const ROLE_LABELS: Record<string, string> = {
+  student: 'Siswa',
+  mentor: 'Mentor',
+  admin: 'Admin',
+};
 
 /**
  * Chip akun di dasar sidebar + menu popover (gaya aplikasi desktop).
@@ -57,13 +59,13 @@ export function AccountMenu({ rail = false }: { rail?: boolean }) {
   const doLogout = () => {
     setOpen(false);
     closeSidebar();
-    void logout().finally(() => redirectToLmsLoginAfterLogout());
+    void logout().then(() => navigate('/login', { replace: true }));
   };
 
   const doLogin = () => {
     setOpen(false);
     closeSidebar();
-    redirectToLmsLogin();
+    navigate('/login');
   };
 
   return (
@@ -71,7 +73,9 @@ export function AccountMenu({ rail = false }: { rail?: boolean }) {
       {open && (
         <div className="acct-menu" role="menu">
           <div className="acct-menu-head" title={user?.email ?? ''}>
-            {user?.email ?? 'Mode tamu (belum masuk)'}
+            {user
+              ? `${user.email} · Saldo ${fmtBalance(balance)}`
+              : 'Mode tamu (belum masuk)'}
           </div>
           {!isGuest && (
             <button
@@ -111,15 +115,15 @@ export function AccountMenu({ rail = false }: { rail?: boolean }) {
                 navigate('/upgrade');
               }}
             >
-              <span className="acct-ico">⬆</span>
-              <span>{isPro ? 'Perpanjang paket' : 'Tingkatkan paket'}</span>
+              <span className="acct-ico">▤</span>
+              <span>Billing &amp; Top-up</span>
             </button>
           )}
           {!isGuest && (
             <a
               className="acct-item"
               role="menuitem"
-              href={config.lmsWebUrl}
+              href={`${config.lmsWebUrl}/profil`}
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
@@ -161,7 +165,7 @@ export function AccountMenu({ rail = false }: { rail?: boolean }) {
           <span className="avatar">{user?.name?.trim().charAt(0).toUpperCase() ?? 'T'}</span>
           <span className="acct-chip-text">
             <strong>{user?.name ?? 'Tamu'}</strong>
-            <small>{`${isPro ? 'Pro' : 'Free'} · Saldo ${fmtBalance(balance)}`}</small>
+            <small>{`${isPro ? 'Pro' : 'Free'} · ${ROLE_LABELS[user?.role ?? ''] ?? user?.role ?? '—'}`}</small>
           </span>
           <span className="acct-chev">⌄</span>
         </button>

@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useNavigate } from 'react-router';
 import { useAuthStore } from './lib/auth-store.js';
+import { AUTH_EXPIRED_EVENT } from './lib/api.js';
+import { getToken } from './lib/token-store.js';
 import { Sidebar } from './components/Sidebar.js';
+import { ChatHeader } from './components/ChatHeader.js';
 import { Thread } from './components/Thread.js';
 import { Composer } from './components/Composer.js';
 import { SettingsModal } from './components/SettingsModal.js';
 import { Toasts } from './components/Toasts.js';
-import { SsoCallback } from './pages/SsoCallback.js';
+import { LoginPage } from './pages/LoginPage.js';
 import { BillingFinish } from './pages/BillingFinish.js';
 import { UpgradePage } from './pages/UpgradePage.js';
 import { useWorkspaceStore } from './store/workspace-store.js';
@@ -24,6 +27,7 @@ export default function App() {
   const loadSessions = useWorkspaceStore((s) => s.loadSessions);
   const refreshUsage = useWorkspaceStore((s) => s.refreshUsage);
   const setSettingsOpen = useWorkspaceStore((s) => s.setSettingsOpen);
+  const navigate = useNavigate();
 
   const toggleSidebar = () => setSidebarOpen((v) => !v);
   const theme = usePrefsStore((s) => s.theme);
@@ -66,19 +70,24 @@ export default function App() {
     root.classList.toggle('motion-off', motion === 'off');
   }, [fontSize, width, motion]);
 
+  // 401 di tengah jalan: token sudah dibersihkan interceptor API — tampilkan form login lokal.
+  useEffect(() => {
+    const onExpired = () => {
+      useAuthStore.getState().clear();
+      navigate('/login', { replace: true });
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+  }, [navigate]);
+
   useEffect(() => {
     // Deep-link tool opsional, mis. ?tool=medical (dibuka dari menu Produk LMS).
-    if (window.location.pathname === '/callback') {
-      // SSO owns authentication on this route; don't race it with an old refresh.
-      useAuthStore.getState().clear();
-      setBooted(true);
-      return;
-    }
     const toolParam = new URLSearchParams(window.location.search).get('tool');
     if (toolParam === 'documents' || toolParam === 'medical') {
       useWorkspaceStore.getState().setTool(toolParam);
     }
 
+    const hadToken = Boolean(getToken());
     (bootTask.current ??= boot())
       .then((authed) => {
         if (authed) {
@@ -86,11 +95,13 @@ export default function App() {
         } else {
           // Pastikan tidak ada sisa riwayat/usage akun sebelumnya di memori.
           useWorkspaceStore.getState().reset();
+          // Token tersimpan tapi tidak valid: langsung ke form login (bukan redirect keluar).
+          if (hadToken) navigate('/login', { replace: true });
         }
-        // Tamu (tanpa login): boleh masuk dengan batasan, tanpa redirect paksa.
+        // Tamu (tanpa token): boleh masuk dengan batasan, tanpa redirect paksa.
       })
       .finally(() => setBooted(true));
-  }, [boot, loadSessions, refreshUsage]);
+  }, [boot, loadSessions, navigate, refreshUsage]);
 
   if (!booted || status === 'booting') {
     return (
@@ -137,6 +148,7 @@ export default function App() {
                     </svg>
                   </button>
                 )}
+                <ChatHeader />
                 <Thread />
                 <Composer />
                 <ThemeToggle />
@@ -144,9 +156,12 @@ export default function App() {
             </div>
           }
         />
-        <Route path="/callback" element={<SsoCallback />} />
+        <Route path="/login" element={<LoginPage />} />
+        {/* Rute SSO lama: alihkan ke workspace utama (login kini form lokal /login). */}
+        <Route path="/callback" element={<Navigate to="/" replace />} />
         <Route path="/billing/finish" element={<BillingFinish />} />
         <Route path="/upgrade" element={<UpgradePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <SettingsModal />
       <Toasts />

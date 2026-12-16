@@ -1107,6 +1107,228 @@ html[data-theme='light'] .theme-toggle:hover {
 
 
 
+/* ── Header konsol chat ── */
+.chat-header {
+    flex-shrink: 0;
+    z-index: 20;
+    padding: 0 32px;
+    background: linear-gradient(to bottom, #090d19, rgba(9, 13, 25, 0));
+}
+
+.guest-banner {
+    margin: 10px auto 0;
+    max-width: var(--thread-max-width, 850px);
+    padding: 7px 14px;
+    border: 1px solid rgba(164, 160, 255, .28);
+    border-radius: 999px;
+    background: rgba(138, 134, 225, .12);
+    color: #c5c9ea;
+    font-size: 12px;
+    text-align: center;
+}
+
+.guest-banner.exhausted {
+    border-color: #6b3a46;
+    background: rgba(194, 85, 111, .14);
+    color: #ffd9e1;
+}
+
+.guest-banner-link {
+    color: #a49fff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.guest-banner-link:hover {
+    text-decoration: underline;
+}
+
+.chat-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: var(--thread-max-width, 850px);
+    margin: 0 auto;
+    padding: 12px 0 10px;
+}
+
+.chat-header-title {
+    font-size: 13.5px;
+    font-weight: 450;
+    color: #c3cbe2;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.tool-switcher {
+    flex-shrink: 0;
+    display: inline-flex;
+    gap: 3px;
+    background: #101728;
+    border: 1px solid #2c3550;
+    border-radius: 999px;
+    padding: 3px;
+}
+
+.tool-pill {
+    border: 0;
+    background: transparent;
+    color: #9aa6c0;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1;
+    transition: background .15s ease, color .15s ease
+}
+
+.tool-pill:hover {
+    color: #e6e9ff
+}
+
+.tool-pill.active {
+    background: #3a4166;
+    color: #ffffff
+}
+
+/* ── Badge tool pada daftar riwayat ── */
+.tool-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    padding: 1px 7px;
+    border-radius: 999px;
+    line-height: 1.5;
+}
+
+.tool-badge-documents {
+    color: #8fb3ff;
+    background: rgba(79, 140, 255, .14);
+    border: 1px solid rgba(79, 140, 255, .35);
+}
+
+.tool-badge-medical {
+    color: #ff9c85;
+    background: rgba(242, 118, 92, .13);
+    border: 1px solid rgba(242, 118, 92, .32);
+}
+
+/* ── Pencarian inline riwayat ── */
+.history-search {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #0e1424;
+    border: 1px solid #2c3550;
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin: 2px 0 4px;
+    color: #7d89a6;
+}
+
+.history-search input {
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    width: 100%;
+    min-width: 0;
+}
+
+.history-search input::placeholder {
+    color: #6f7c99
+}
+
+.history-search-clear {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: #8b96b0;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px;
+    line-height: 1;
+}
+
+.history-search-clear:hover {
+    color: #e6e9ff
+}
+
+/* Konfirmasi hapus inline di baris riwayat */
+.history-confirm {
+    flex-shrink: 0;
+    display: inline-flex;
+    gap: 4px;
+}
+
+.history-confirm-yes,
+.history-confirm-no {
+    background: transparent;
+    border: 1px solid #4a5477;
+    border-radius: 7px;
+    color: #dbe1f7;
+    font-size: 10.5px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+    white-space: nowrap;
+}
+
+.history-confirm-yes {
+    border-color: #6b3a46;
+    color: #ff9db1;
+}
+
+.history-confirm-yes:hover {
+    background: rgba(255, 117, 143, .15);
+}
+
+.history-confirm-no:hover {
+    background: rgba(164, 160, 255, .1);
+    color: #fff;
+}
+
+html[data-theme='light'] .history-search {
+    background: #eef1f9;
+    border-color: #d6dbeb;
+}
+
+html[data-theme='light'] .tool-switcher {
+    background: #eef1f9;
+    border-color: #d6dbeb;
+}
+
+html[data-theme='light'] .tool-pill.active {
+    background: #dcd9f8;
+    color: #1e2542;
+}
+
+html[data-theme='light'] .chat-header {
+    background: linear-gradient(to bottom, #f3f5fb, rgba(243, 245, 251, 0));
+}
+
+html[data-theme='light'] .chat-header-title {
+    color: var(--text);
+}
+
+html[data-theme='light'] .guest-banner {
+    border-color: rgba(106, 95, 224, .3);
+    background: rgba(106, 95, 224, .07);
+    color: #45506e;
+}
+
+html[data-theme='light'] .guest-banner-link {
+    color: #6a5fe0;
+}
+
 /* ── Thread & Hero Section ── */
 .thread {
     overflow-y: auto;
@@ -1115,7 +1337,8 @@ html[data-theme='light'] .theme-toggle:hover {
     min-height: 0;
     font-size: var(--chat-font-size, 14px);
     scrollbar-color: #313953 transparent;
-    padding: 24px 32px 0
+    padding: 8px 32px 0;
+    scroll-behavior: auto;
 }
 
 .welcome {
@@ -1526,6 +1749,24 @@ html[data-theme='light'] .theme-toggle:hover {
     }
 }
 
+/* ── Tombol stop saat streaming ── */
+.send.stop {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.stop-icon {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: #0b0e1c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stream-cursor { animation: cursorBlink 1s steps(2, start) infinite }
+}
+
 .disclaimer {
     color: #8a96b5;
     text-align: center;
@@ -1576,6 +1817,231 @@ html[data-theme='light'] .theme-toggle:hover {
 
 .message.assistant li {
     margin-bottom: 10px
+}
+
+/* ── Bubble user beraksen (kanan) ── */
+.message.user .bubble {
+    background: linear-gradient(135deg, rgba(138, 134, 225, .22), rgba(106, 95, 224, .13));
+    border: 1px solid rgba(164, 160, 255, .32);
+    color: #eef0ff;
+}
+
+/* ── Markdown jawaban assistant (full-width, tanpa bubble) ── */
+.md {
+    line-height: 1.75;
+    color: #d5dbee;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.md > :first-child { margin-top: 0 }
+.md > :last-child { margin-bottom: 0 }
+
+.md p { margin: 0 0 10px }
+.md ul, .md ol { padding-left: 22px; margin: 8px 0 10px }
+.md li { margin-bottom: 5px }
+.md h1, .md h2, .md h3, .md h4 {
+    margin: 16px 0 8px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #eef0ff;
+}
+.md h1 { font-size: 1.35em }
+.md h2 { font-size: 1.2em }
+.md h3 { font-size: 1.08em }
+.md h4 { font-size: 1em }
+.md blockquote {
+    border-left: 3px solid #3a4160;
+    padding: 2px 0 2px 12px;
+    margin: 8px 0;
+    color: #a9b4cd;
+}
+.md hr {
+    border: none;
+    border-top: 1px solid #2c3550;
+    margin: 14px 0;
+}
+.md a { color: #8fb3ff }
+.md strong { color: #eef0ff }
+.md code {
+    background: #1a2136;
+    border: 1px solid #2c3550;
+    border-radius: 6px;
+    padding: 1px 5px;
+    font-size: .9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    color: #c5bfff;
+}
+.md .md-code code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #d9def2;
+}
+.md table {
+    border-collapse: collapse;
+    margin: 10px 0;
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    font-size: .93em;
+}
+.md th, .md td {
+    border: 1px solid #333c5c;
+    padding: 6px 10px;
+    text-align: left;
+}
+.md th {
+    background: #171e31;
+    color: #eef0ff;
+    font-weight: 500;
+}
+
+/* Blok kode dengan bar salin */
+.md-code {
+    border: 1px solid #2c3550;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+    background: #0d1322;
+}
+.md-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    background: #141b2e;
+    border-bottom: 1px solid #2c3550;
+}
+.md-code-label {
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    color: #8792af;
+    text-transform: uppercase;
+}
+.md-code-copy {
+    border: none;
+    background: transparent;
+    color: #9aa6c0;
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 6px;
+    transition: background .15s ease, color .15s ease;
+}
+.md-code-copy:hover {
+    background: rgba(164, 160, 255, .1);
+    color: #fff;
+}
+.md-code pre {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d9def2;
+    white-space: pre;
+}
+
+/* Aksi per pesan assistant (salin) */
+.assistant-actions {
+    margin-top: 4px;
+    display: flex;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+.message.assistant:hover .assistant-actions,
+.message.assistant:focus-within .assistant-actions {
+    opacity: 1;
+}
+.assistant-copy {
+    border: none;
+    background: transparent;
+    color: #8b96b0;
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 7px;
+    transition: background .15s ease, color .15s ease;
+}
+.assistant-copy:hover {
+    background: rgba(164, 160, 255, .1);
+    color: #fff;
+}
+
+/* ── Streaming: cursor mengetik + pesan parsial ── */
+.stream-body { color: #d5dbee }
+.stream-empty { color: #8b96b0; font-style: italic; margin: 0 }
+.stream-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1.05em;
+    margin-left: 4px;
+    border-radius: 2px;
+    background: #b4aeff;
+    vertical-align: text-bottom;
+    animation: cursorBlink 1s steps(2, start) infinite;
+}
+@keyframes cursorBlink {
+    0%, 100% { opacity: 1 }
+    50% { opacity: 0 }
+}
+
+/* Kesalahan inline (mis. layanan AI tidak tersedia) */
+.stream-error {
+    max-width: var(--thread-max-width, 850px);
+    margin: 0 auto 27px;
+    padding: 10px 14px;
+    border: 1px solid #6b3a46;
+    border-radius: 10px;
+    background: rgba(194, 85, 111, .12);
+    color: #ffd9e1;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+/* Aksi layar kuota tamu habis */
+.guest-exhausted-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+.guest-exhausted-actions .plan-action-btn {
+    width: auto;
+    padding: 9px 22px;
+}
+
+/* ── Markdown & streaming — mode terang ── */
+html[data-theme='light'] .message.user .bubble {
+    background: rgba(106, 95, 224, .1);
+    border-color: rgba(106, 95, 224, .28);
+    color: var(--text);
+}
+html[data-theme='light'] .md { color: #2a3152 }
+html[data-theme='light'] .md h1, html[data-theme='light'] .md h2,
+html[data-theme='light'] .md h3, html[data-theme='light'] .md h4,
+html[data-theme='light'] .md strong { color: var(--text) }
+html[data-theme='light'] .md code {
+    background: #eef1f9;
+    border-color: #d6dbeb;
+    color: #4b44a8;
+}
+html[data-theme='light'] .md .md-code code { color: #2a3152 }
+html[data-theme='light'] .md blockquote { border-color: #d6dbeb; color: #5a6784 }
+html[data-theme='light'] .md th { background: #eef1f9; color: var(--text) }
+html[data-theme='light'] .md th, html[data-theme='light'] .md td { border-color: #d6dbeb }
+html[data-theme='light'] .md hr { border-top-color: #d6dbeb }
+html[data-theme='light'] .md-code { background: #ffffff; border-color: #d6dbeb }
+html[data-theme='light'] .md-code-bar { background: #f3f5fb; border-bottom-color: #d6dbeb }
+html[data-theme='light'] .md-code-label { color: #5a6784 }
+html[data-theme='light'] .md-code pre { color: #2a3152 }
+html[data-theme='light'] .stream-error {
+    border-color: rgba(194, 85, 111, .4);
+    background: rgba(194, 85, 111, .08);
+    color: #a34055;
 }
 
 .mobile-menu {
@@ -2011,6 +2477,10 @@ dialog::backdrop {
 
     .composer-outer {
         padding: 0 12px 14px
+    }
+
+    .chat-header {
+        padding: 0 17px
     }
 }
 
@@ -3330,4 +3800,67 @@ dialog::backdrop {
   font-size: 11px;
   opacity: 0.65;
   font-style: normal;
+}
+
+/* ── Halaman login (form token LMS) ── */
+.login-card {
+    width: min(420px, 100%);
+    text-align: left;
+}
+
+.login-card h2,
+.login-card .mark-logo {
+    text-align: center;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #c3cbe2;
+}
+
+.login-field input {
+    background: #0f1628;
+    border: 1px solid #3d466a;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    padding: 10px 12px;
+    width: 100%;
+}
+
+.login-field input:focus-visible {
+    border-color: #7b6dff;
+    outline: none;
+}
+
+.login-field input:disabled {
+    opacity: 0.6;
+}
+
+.login-register,
+.login-back {
+    margin: 14px 0 0;
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.login-register a,
+.login-back a {
+    color: #8fb3ff;
+    text-decoration: none;
+}
+
+.login-register a:hover,
+.login-back a:hover {
+    text-decoration: underline;
 }

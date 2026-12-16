@@ -84,10 +84,8 @@ function createMockLmsBackend() {
       role: 'student',
       isActive: true,
     },
-    validSsoToken: 'sso-valid-token-123456',
-    usedSsoTokens: new Set(),
-    accessToken: 'jwt-access-token-1',
-    refreshToken: 'rt-initial-token-1234567890',
+    password: 'rahasia-123',
+    accessToken: null,
     tokenCounter: 1,
     forceNext401: false,
     sessions: new Map(),
@@ -258,48 +256,33 @@ function createMockLmsBackend() {
       };
     };
 
-    // Public auth endpoints
-    if (method === 'POST' && url === '/auth/sso/exchange') {
-      if (
-        body.token !== state.validSsoToken ||
-        state.usedSsoTokens.has(body.token)
-      ) {
-        return respond(401, {
-          message: 'Token SSO tidak valid atau sudah dipakai',
-        });
+    // Public auth endpoints (kontrak token LMS)
+    if (method === 'POST' && url === '/auth/token') {
+      if (body.email !== state.user.email || body.password !== state.password) {
+        return respond(401, { message: 'Email atau kata sandi salah.' });
       }
-      state.usedSsoTokens.add(body.token);
       state.tokenCounter += 1;
-      state.accessToken = `jwt-access-token-${state.tokenCounter}`;
-      state.refreshToken = `rt-token-${state.tokenCounter}-abcdef123456`;
-      return respond(201, {
+      state.accessToken = `lms-token-${state.tokenCounter}`;
+      return respond(200, {
+        token: state.accessToken,
+        token_type: 'Bearer',
         user: state.user,
-        appId: 'ai-tools',
-        accessToken: state.accessToken,
-        accessTokenExpiresIn: 900,
-        refreshToken: state.refreshToken,
       });
     }
 
-    if (method === 'POST' && url === '/auth/refresh') {
-      if (!body.refreshToken || body.refreshToken !== state.refreshToken) {
-        return respond(401, { message: 'Sesi refresh tidak valid' });
+    if (method === 'GET' && url === '/auth/me') {
+      if (authHeader !== `Bearer ${state.accessToken}` || !state.accessToken) {
+        return respond(401, { message: 'Unauthorized' });
       }
-      state.tokenCounter += 1;
-      state.accessToken = `jwt-access-token-${state.tokenCounter}`;
-      state.refreshToken = `rt-token-${state.tokenCounter}-rotated98765`;
-      return respond(201, {
-        user: state.user,
-        accessToken: state.accessToken,
-        accessTokenExpiresIn: 900,
-        refreshToken: state.refreshToken,
-      });
+      return respond(200, state.user);
     }
 
-    if (method === 'POST' && url === '/auth/logout') {
-      state.refreshToken = null;
+    if (method === 'DELETE' && url === '/auth/token') {
+      if (authHeader !== `Bearer ${state.accessToken}` || !state.accessToken) {
+        return respond(401, { message: 'Unauthorized' });
+      }
       state.accessToken = null;
-      return respond(201, { success: true });
+      return respond(200, { success: true });
     }
 
     // Authenticated endpoints
@@ -545,13 +528,13 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
   let workspaceStoreMod;
   let prefsStoreMod;
   let SidebarComp;
-  let TopBarComp;
   let ThreadComp;
   let ComposerComp;
+  let ChatHeaderComp;
   let UpgradePageComp;
   let SettingsModalComp;
   let BillingFinishComp;
-  let SsoCallbackComp;
+  let LoginPageComp;
 
   before(async () => {
     mockLms = createMockLmsBackend();
@@ -578,13 +561,13 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     prefsStoreMod = await loadMod('./lib/prefs-store.js');
 
     SidebarComp = (await loadMod('./components/Sidebar.js')).Sidebar;
-    TopBarComp = (await loadMod('./components/TopBar.js')).TopBar;
     ThreadComp = (await loadMod('./components/Thread.js')).Thread;
     ComposerComp = (await loadMod('./components/Composer.js')).Composer;
+    ChatHeaderComp = (await loadMod('./components/ChatHeader.js')).ChatHeader;
     UpgradePageComp = (await loadMod('./pages/UpgradePage.js')).UpgradePage;
     SettingsModalComp = (await loadMod('./components/SettingsModal.js')).SettingsModal;
     BillingFinishComp = (await loadMod('./pages/BillingFinish.js')).BillingFinish;
-    SsoCallbackComp = (await loadMod('./pages/SsoCallback.js')).SsoCallback;
+    LoginPageComp = (await loadMod('./pages/LoginPage.js')).LoginPage;
   });
 
   after(async () => {
@@ -644,11 +627,13 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     const threadHtml = renderWithRouter(React.createElement(ThreadComp));
     assert.match(threadHtml, /src="\/logo\.png"/);
 
-    const ssoHtml = renderWithRouter(
-      React.createElement(SsoCallbackComp),
-      '/callback?token=test',
+    const loginHtml = renderWithRouter(
+      React.createElement(LoginPageComp),
+      '/login',
     );
-    assert.match(ssoHtml, /src="\/logo\.png"/);
+    assert.match(loginHtml, /src="\/logo\.png"/);
+    assert.match(loginHtml, /Buat akun di LMS/);
+    assert.match(loginHtml, /http:\/\/localhost:8123\/register/);
 
     const billingFinishHtml = renderWithRouter(
       React.createElement(BillingFinishComp),
@@ -657,18 +642,22 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     assert.match(billingFinishHtml, /src="\/logo\.png"/);
   });
 
-  it('2. Mode Tamu (Guest) & Alur Login SSO + Rotasi Refresh Token', async () => {
+  it('2. Mode Tamu (Guest) & Alur Login Token LMS (form email+password)', async () => {
     const { useAuthStore } = authStoreMod;
     const { useWorkspaceStore } = workspaceStoreMod;
 
-    // Boot tanpa refresh token -> masuk mode tamu (guest)
+    // Boot tanpa token tersimpan -> masuk mode tamu (guest)
     globalThis.localStorage.clear();
     const authedOnBoot = await useAuthStore.getState().boot();
     assert.equal(authedOnBoot, false);
     assert.equal(useAuthStore.getState().status, 'guest');
 
-    const guestComposerHtml = renderWithRouter(React.createElement(ComposerComp));
-    assert.match(guestComposerHtml, /Mode tamu · Masuk untuk chat &amp; riwayat/);
+    const guestLoginHtml = renderWithRouter(
+      React.createElement(LoginPageComp),
+      '/login',
+    );
+    assert.match(guestLoginHtml, /Masuk ke Arjuna Insight AI/);
+    assert.match(guestLoginHtml, /type="email"/);
 
     const guestUpgradeHtml = renderWithRouter(
       React.createElement(UpgradePageComp),
@@ -677,17 +666,28 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     assert.match(guestUpgradeHtml, /Masuk diperlukan/);
     assert.match(guestUpgradeHtml, /src="\/logo\.png"/);
 
-    // Tukar token SSO sekali-pakai dari LMS
-    await useAuthStore.getState().exchange(mockLms.state.validSsoToken);
-    assert.equal(useAuthStore.getState().status, 'authed');
-    assert.equal(useAuthStore.getState().user?.email, 'citra@medcert.local');
-    assert.ok(globalThis.localStorage.getItem('aitools_rt'));
-
-    // Token SSO sekali-pakai tidak bisa dipakai ulang
+    // Password salah -> 401 dari server, tetap guest, token tidak tersimpan
     await assert.rejects(
-      () => useAuthStore.getState().exchange(mockLms.state.validSsoToken),
+      () => useAuthStore.getState().login(mockLms.state.user.email, 'salah'),
       /401/,
     );
+    assert.equal(useAuthStore.getState().status, 'guest');
+    assert.equal(globalThis.localStorage.getItem('aitools_token'), null);
+
+    // Login benar -> POST /auth/token, token tersimpan, user termuat
+    await useAuthStore
+      .getState()
+      .login(mockLms.state.user.email, mockLms.state.password);
+    assert.equal(useAuthStore.getState().status, 'authed');
+    assert.equal(useAuthStore.getState().user?.email, 'citra@medcert.local');
+    assert.equal(
+      globalThis.localStorage.getItem('aitools_token'),
+      mockLms.state.accessToken,
+    );
+
+    // Boot ulang dengan token tersimpan -> GET /auth/me memulihkan sesi
+    assert.equal(await useAuthStore.getState().boot(), true);
+    assert.equal(useAuthStore.getState().user?.email, 'citra@medcert.local');
 
     // Muat sesi & usage awal
     await Promise.all([
@@ -701,8 +701,16 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     assert.equal(initialUsage?.free.remaining, 20);
     assert.equal(initialUsage?.canUse, true);
 
-    // Uji auto-refresh saat accessToken 401
+    // Uji 401 di tengah jalan: token tersimpan dibersihkan interceptor (App lalu ke /login)
     mockLms.state.forceNext401 = true;
+    await useWorkspaceStore.getState().refreshUsage();
+    assert.equal(globalThis.localStorage.getItem('aitools_token'), null);
+
+    // Masuk kembali agar test berikutnya terautentikasi
+    await useAuthStore
+      .getState()
+      .login(mockLms.state.user.email, mockLms.state.password);
+    assert.equal(useAuthStore.getState().status, 'authed');
     await useWorkspaceStore.getState().refreshUsage();
     assert.equal(useWorkspaceStore.getState().usage?.canUse, true);
   });
@@ -984,12 +992,6 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     assert.equal(usage?.pro.active, true);
     assert.equal(usage?.canUse, true);
 
-    const topBarHtml = renderWithRouter(
-      React.createElement(TopBarComp, { sidebarOpen: true, onToggleSidebar: () => {} }),
-    );
-    assert.match(topBarHtml, /PRO/);
-    assert.match(topBarHtml, /Langganan aktif/);
-
     // Kirim pesan di kedua model AI saat Pro aktif -> tanpa batas & tidak memotong saldo
     const balanceBeforeProChat = usage.balance;
     useWorkspaceStore.getState().setTool('documents');
@@ -1046,7 +1048,177 @@ describe('Arjuna AI Tools — End-to-End (E2E) Test Suite', () => {
     await useAuthStore.getState().logout();
     assert.equal(useAuthStore.getState().status, 'guest');
     assert.equal(useAuthStore.getState().user, null);
+    assert.equal(globalThis.localStorage.getItem('aitools_token'), null);
+    assert.equal(mockLms.state.accessToken, null, 'DELETE /auth/token mencabut token di server');
     assert.equal(useWorkspaceStore.getState().usage, null);
     assert.equal(useWorkspaceStore.getState().sessions.length, 0);
+  });
+
+  it('7. UI Konsol: Markdown assistant, banner tamu, streaming SSE + fallback POST, stop, dan error layanan', async () => {
+    const { useAuthStore } = authStoreMod;
+    const { useWorkspaceStore } = workspaceStoreMod;
+    const origFetch = globalThis.fetch;
+    const TE = new TextEncoder();
+
+    // Login kembali (test 6 logout) + usage agar pre-flight lolos.
+    await useAuthStore
+      .getState()
+      .login(mockLms.state.user.email, mockLms.state.password);
+    await useWorkspaceStore.getState().refreshUsage();
+
+    // 7a. Banner tamu di header (dinamis mengikuti konstanta kuota).
+    useAuthStore.getState().clear();
+    const headerGuest = renderWithRouter(React.createElement(ChatHeaderComp));
+    assert.match(headerGuest, /Kuota tamu \d+ pesan/);
+    assert.match(headerGuest, /Login untuk lanjutan/);
+    assert.match(headerGuest, /href="\/login"/);
+    // Switcher tool tetap tampil dengan dua tool.
+    assert.match(headerGuest, /Dokumen/);
+    assert.match(headerGuest, /Medis/);
+    await useAuthStore
+      .getState()
+      .login(mockLms.state.user.email, mockLms.state.password);
+    await useWorkspaceStore.getState().refreshUsage();
+
+    // 7b. Thread merender markdown assistant (heading, list, blok kode + tombol salin).
+    useWorkspaceStore.setState({
+      activeSession: {
+        id: 'sesi-markdown',
+        tool: 'documents',
+        title: 'Sesi Markdown',
+        messages: [
+          { role: 'user', text: 'Coba markdown', createdAt: new Date().toISOString() },
+          {
+            role: 'assistant',
+            text: '# Judul\n\n- poin **tebal**\n- poin dua\n\n```js\nconst x = 1;\n```\n',
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      },
+      activeSessionId: 'sesi-markdown',
+    });
+    const mdHtml = renderWithRouter(React.createElement(ThreadComp));
+    assert.match(mdHtml, /Judul/, 'heading markdown ter-render');
+    assert.match(mdHtml, /<strong>tebal<\/strong>/, 'emphasis GFM ter-render');
+    assert.match(mdHtml, /md-code/, 'blok kode terbungkus komponen khusus');
+    assert.match(mdHtml, /Salin/, 'tombol salin per blok kode ada');
+    useWorkspaceStore.setState({ activeSession: null, activeSessionId: null });
+
+    // 7c. Endpoint SSE belum ada (HTTP 404) → fallback otomatis ke POST existing.
+    globalThis.fetch = async () => ({ ok: false, status: 404 });
+    const okFallback = await useWorkspaceStore
+      .getState()
+      .sendStreamed('Pertanyaan lewat fallback POST', []);
+    assert.equal(okFallback, true, 'fallback POST harus berhasil');
+    const msgsFallback =
+      useWorkspaceStore.getState().activeSession?.messages ?? [];
+    assert.ok(
+      msgsFallback.at(-1)?.role === 'assistant' &&
+        (msgsFallback.at(-1)?.text.length ?? 0) > 0,
+      'jawaban assistant utuh masuk lewat jalur POST',
+    );
+    assert.equal(useWorkspaceStore.getState().streaming, false);
+    assert.equal(useWorkspaceStore.getState().streamText, '');
+
+    // 7d. Aliran SSE normal: delta bertambah → done → finalisasi jadi pesan.
+    const sseChunks = [
+      'event: delta\ndata: {"text":"Halo "}\n\n',
+      'event: delta\ndata: {"text":"dunia"}\n\n',
+      'event: done\ndata: {}\n\n',
+    ];
+    let idx = 0;
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'text/event-stream' },
+      body: {
+        getReader: () => ({
+          read: async () =>
+            idx < sseChunks.length
+              ? { done: false, value: TE.encode(sseChunks[idx++]) }
+              : { done: true, value: undefined },
+        }),
+      },
+    });
+    useWorkspaceStore.getState().startNewChat();
+    const okStream = await useWorkspaceStore
+      .getState()
+      .sendStreamed('Tanya lewat stream', []);
+    assert.equal(okStream, true, 'streaming selesai harus sukses');
+    const stStream = useWorkspaceStore.getState();
+    assert.equal(stStream.streaming, false);
+    assert.equal(stStream.streamText, '');
+    assert.equal(
+      stStream.activeSession?.messages.at(-1)?.text,
+      'Halo dunia',
+      'teks delta digabung jadi pesan assistant utuh',
+    );
+    assert.ok(stStream.usage, 'usage di-refresh setelah done');
+
+    // 7e. Stop di tengah stream → pesan parsial tetap tampil, tidak dikirim ulang.
+    let partialSent = false;
+    globalThis.fetch = async (_url, init) => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'text/event-stream' },
+      body: {
+        getReader: () => ({
+          read: async () => {
+            if (!partialSent) {
+              partialSent = true;
+              return {
+                done: false,
+                value: TE.encode('event: delta\ndata: {"text":"Sebagian"}\n\n'),
+              };
+            }
+            return new Promise((_resolve, reject) => {
+              init?.signal?.addEventListener('abort', () =>
+                reject(new DOMException('aborted', 'AbortError')),
+              );
+            });
+          },
+        }),
+      },
+    });
+    useWorkspaceStore.getState().startNewChat();
+    const pending = useWorkspaceStore.getState().sendStreamed('Tanya lalu stop', []);
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(useWorkspaceStore.getState().streaming, true);
+    assert.equal(useWorkspaceStore.getState().streamText, 'Sebagian');
+    useWorkspaceStore.getState().stopStream();
+    assert.equal(await pending, false);
+    const stStop = useWorkspaceStore.getState();
+    assert.equal(stStop.streaming, false);
+    assert.equal(stStop.activeSession?.messages.at(-1)?.text, 'Sebagian');
+
+    // 7f. Event error service_unavailable → pesan inline, tanpa bubble.
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'text/event-stream' },
+      body: {
+        getReader: () => ({
+          read: async () => ({
+            done: false,
+            value: TE.encode(
+              'event: error\ndata: {"kind":"service_unavailable"}\n\n',
+            ),
+          }),
+        }),
+      },
+    });
+    useWorkspaceStore.getState().startNewChat();
+    assert.equal(
+      await useWorkspaceStore.getState().sendStreamed('Pesan saat layanan mati', []),
+      false,
+    );
+    const stErr = useWorkspaceStore.getState();
+    assert.equal(stErr.streamError?.kind, 'service_unavailable');
+    const errHtml = renderWithRouter(React.createElement(ThreadComp));
+    assert.match(errHtml, /Layanan AI sedang tidak tersedia/);
+    assert.equal(errHtml.includes('stream-cursor'), false);
+
+    globalThis.fetch = origFetch;
+    useWorkspaceStore.getState().reset();
   });
 });

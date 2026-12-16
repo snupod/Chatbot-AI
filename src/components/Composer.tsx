@@ -14,7 +14,7 @@ import {
 } from '../lib/format.js';
 import { TOOLS } from '../lib/tools.js';
 import { useWorkspaceStore } from '../store/workspace-store.js';
-import { useAuthStore, redirectToLmsLogin } from '../lib/auth-store.js';
+import { useAuthStore } from '../lib/auth-store.js';
 import { toastError } from '../lib/toast.js';
 
 const MAX_CHARS = 2400;
@@ -29,12 +29,14 @@ interface AttachedFile {
 export function Composer() {
   const tool = useWorkspaceStore((s) => s.tool);
   const sending = useWorkspaceStore((s) => s.sending);
+  const streaming = useWorkspaceStore((s) => s.streaming);
   const usage = useWorkspaceStore((s) => s.usage);
   const quotaBlocked = useWorkspaceStore((s) => s.quotaBlocked);
   const quotaModalSignal = useWorkspaceStore((s) => s.quotaModalSignal);
   const blockInfo = useWorkspaceStore((s) => s.blockInfo);
-  const send = useWorkspaceStore((s) => s.send);
+  const sendStreamed = useWorkspaceStore((s) => s.sendStreamed);
   const sendGuest = useWorkspaceStore((s) => s.sendGuest);
+  const stopStream = useWorkspaceStore((s) => s.stopStream);
   const authStatus = useAuthStore((s) => s.status);
   const isGuest = authStatus !== 'authed';
   const navigate = useNavigate();
@@ -86,7 +88,8 @@ export function Composer() {
     return () => document.removeEventListener('keydown', onKey);
   }, [expanded]);
 
-  const canSend = (value.trim().length > 0 || files.length > 0) && !sending;
+  const canSend =
+    (value.trim().length > 0 || files.length > 0) && !sending && !streaming;
 
   const balance = usage?.balance ?? usage?.credits ?? 0;
   const minCost = estimateMinMessageCost(usage?.pricing);
@@ -166,8 +169,8 @@ export function Composer() {
     setValue('');
     setFiles([]);
     if (fileRef.current) fileRef.current.value = '';
-    const ok = await send(text, attachments);
-    if (!ok) {
+    const ok = await sendStreamed(text, attachments);
+    if (!ok && !streaming) {
       // Kembalikan input & lampiran bila gagal terkirim agar pengguna tidak kehilangan teks.
       setValue(prevValue);
       setFiles(prevFiles);
@@ -314,6 +317,7 @@ export function Composer() {
             placeholder="Tanya Arjuna Insight"
             maxLength={MAX_CHARS}
             value={value}
+            readOnly={streaming}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
           />
@@ -354,15 +358,27 @@ export function Composer() {
             </svg>
           </button>
           )}
+          {streaming ? (
+            <button
+              type="button"
+              className="send stop"
+              title="Hentikan respons"
+              aria-label="Hentikan respons"
+              onClick={stopStream}
+            >
+              <span className="stop-icon" aria-hidden="true" />
+            </button>
+          ) : (
           <button
             type="submit"
-            className={`send${sending ? ' sending' : ''}`}
+            className="send"
             title="Kirim pesan"
             aria-label="Kirim pesan"
             disabled={!canSend}
           >
             <span className="send-icon">↑</span>
           </button>
+          )}
         </div>
         {!isGuest && (usage || blocked) && (
         <div className="composer-bottom">
@@ -559,15 +575,19 @@ export function Composer() {
               Anda sedang menggunakan <strong>mode tamu</strong> (akses terbatas).
               Untuk <strong>mengirim pesan</strong>, menyimpan <strong>riwayat
               percakapan</strong> di server, melihat kuota, dan mengelola paket/token,
-              silakan masuk dengan akun Arjuna Insight (LMS).
+              silakan masuk dengan akun Arjuna Insight (LMS). Belum punya akun?
+              Buat akun lewat tautan di halaman masuk.
             </p>
             <div className="quota-modal-actions">
               <button
                 type="button"
                 className="plan-action-btn primary"
-                onClick={() => redirectToLmsLogin()}
+                onClick={() => {
+                  setLoginPromptOpen(false);
+                  navigate('/login');
+                }}
               >
-                Masuk / Daftar
+                Masuk
               </button>
               <button
                 type="button"

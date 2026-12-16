@@ -6,5 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5174,
+    // Dual-bind (0.0.0.0 + ::) — 'localhost' saja hanya bind [::1] di Windows ini.
+    host: true,
   },
 });

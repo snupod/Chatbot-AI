@@ -10,7 +10,7 @@ import {
 } from '../lib/api.js';
 import { formatIDR } from '../lib/format.js';
 import { useWorkspaceStore } from '../store/workspace-store.js';
-import { useAuthStore, redirectToLmsLogin } from '../lib/auth-store.js';
+import { useAuthStore } from '../lib/auth-store.js';
 import { toast, toastError } from '../lib/toast.js';
 
 /** Halaman checkout "Atur paket Anda" (gaya Claude) sebelum menuju Midtrans. */
@@ -191,9 +191,9 @@ export function UpgradePage() {
                 <button
                   type="button"
                   className="plan-action-btn primary"
-                  onClick={() => redirectToLmsLogin()}
+                  onClick={() => navigate('/login')}
                 >
-                  Masuk / Daftar
+                  Masuk
                 </button>
                 <Link to="/" className="ghost-btn" style={{ textAlign: 'center', textDecoration: 'none' }}>
                   Kembali ke Workspace

@@ -2,14 +2,29 @@
 
 const metaEnv = (import.meta as { env?: Record<string, string | undefined> }).env;
 
+const trimSlash = (v: string): string => v.replace(/\/+$/, '');
+
+/**
+ * Basis URL API LMS. Env boleh berisi origin monolith (`http://localhost:8123`)
+ * atau sudah termasuk `/api` (`http://localhost:8123/api`) — keduanya dinormalisasi
+ * ke bentuk berakhiri `/api` karena semua endpoint aplikasi berada di bawahnya.
+ */
+const rawApi = trimSlash(metaEnv?.VITE_LMS_API_URL?.trim() || 'http://localhost:8123/api');
+const apiUrl = rawApi.endsWith('/api') ? rawApi : `${rawApi}/api`;
+
+/** Origin web LMS (tanpa `/api`) untuk tautan registrasi & kelola akun — bukan login. */
+const derivedWeb = apiUrl.slice(0, -'/api'.length);
+const rawWeb = trimSlash(metaEnv?.VITE_LMS_WEB_URL?.trim() || derivedWeb);
+const lmsWebUrl = rawWeb.endsWith('/api') ? rawWeb.slice(0, -'/api'.length) : rawWeb;
+
 export const config = {
-  /** Basis URL API LMS, mis. https://lms.domain-anda/api */
-  apiUrl: metaEnv?.VITE_LMS_API_URL ?? 'http://localhost:3000/api',
-  /** URL web LMS untuk halaman login SSO, mis. https://lms.domain-anda */
-  lmsWebUrl: metaEnv?.VITE_LMS_WEB_URL ?? 'http://localhost:5173',
+  /** Basis URL API LMS, mis. http://localhost:8123/api */
+  apiUrl,
+  /** Origin web LMS, mis. http://localhost:8123 */
+  lmsWebUrl,
 } as const;
 
-/** Origin aplikasi ini (untuk membangun URL callback SSO). */
-export function appOrigin(): string {
-  return window.location.origin;
+/** URL registrasi akun baru di LMS (registrasi tidak diimplementasikan di app AI). */
+export function lmsRegisterUrl(): string {
+  return `${config.lmsWebUrl}/register`;
 }
