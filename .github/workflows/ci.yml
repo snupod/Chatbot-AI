@@ -34,7 +34,7 @@ jobs:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
             DATABASE_URL: mariadb://root:root@127.0.0.1:3306/ai_platform
-            APP_KEY: tWVMxO5fwZVUuz1idBUWWhy1A1bHzW3xPc42OQzyAUg=
+            APP_KEY: base64:tWVMxO5fwZVUuz1idBUWWhy1A1bHzW3xPc42OQzyAUg=
         steps:
             - uses: actions/checkout@v7
 
