@@ -1,0 +1,398 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+/*
+ * Identitas visual Arjuna AI — TERPISAH dari LMS:
+ * tema gelap slate/charcoal, aksen teal/emerald (bukan biru #2f57ef LMS),
+ * angka/token monospace, kartu flat, tabel bergaris tipis.
+ */
+@theme {
+    --font-sans:
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-mono: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Permukaan gelap slate/charcoal */
+    --color-base-950: #0a0e13;
+    --color-base-900: #0d1218;
+    --color-base-850: #111823;
+    --color-base-800: #151d29;
+    --color-base-700: #1c2735;
+    --color-base-600: #263444;
+    --color-base-400: #5b6b7d;
+    --color-base-300: #8494a5;
+    --color-base-200: #aebccb;
+    --color-base-100: #dde5ed;
+
+    /* Aksen teal/emerald */
+    --color-teal-accent: #14b8a6;
+    --color-teal-strong: #0d9488;
+    --color-teal-soft: #2dd4bf;
+    --color-emerald-accent: #10b981;
+    --color-amber-accent: #f59e0b;
+    --color-red-accent: #f43f5e;
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+    background-color: var(--color-base-950);
+    color: var(--color-base-100);
+}
+
+/* ---------- Angka & token: monospace ---------- */
+.num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Kartu flat ---------- */
+.panel {
+    background-color: var(--color-base-850);
+    border: 1px solid var(--color-base-700);
+    border-radius: 0.75rem;
+}
+
+/* ---------- Tabel bergaris tipis ---------- */
+.table-thin {
+    width: 100%;
+    font-size: 0.875rem;
+}
+.table-thin th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-base-300);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-base-700);
+    white-space: nowrap;
+}
+.table-thin td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-base-800);
+}
+.table-thin tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ---------- Konsol chat ---------- */
+.chat-shell {
+    display: flex;
+    height: 100dvh;
+    overflow: hidden;
+}
+.chat-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
+/* Thread: gulir otomatis + jarak pesan */
+.thread {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    scroll-behavior: smooth;
+}
+.thread .message.user {
+    display: flex;
+    justify-content: flex-end;
+}
+.thread .bubble {
+    max-width: 85%;
+    background-color: var(--color-base-800);
+    border: 1px solid var(--color-base-700);
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    padding: 0.625rem 0.875rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.thread .message.assistant {
+    max-width: 52rem;
+    width: 100%;
+    margin-inline: auto;
+}
+.thread .message.assistant .tag {
+    display: inline-block;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: var(--color-teal-soft);
+    margin-bottom: 0.375rem;
+}
+
+/* Streaming: cursor mengetik bergaya terminal */
+.stream-cursor {
+    display: inline-block;
+    width: 0.5rem;
+    height: 1em;
+    margin-left: 0.15rem;
+    vertical-align: text-bottom;
+    background-color: var(--color-teal-soft);
+    animation: cursor-blink 1s steps(1) infinite;
+}
+@keyframes cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ---------- Markdown jawaban asisten ---------- */
+.md {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    word-break: break-word;
+}
+.md > *:first-child {
+    margin-top: 0;
+}
+.md > *:last-child {
+    margin-bottom: 0;
+}
+.md p {
+    margin: 0.625rem 0;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+    margin: 1rem 0 0.5rem;
+    font-weight: 700;
+    color: var(--color-base-100);
+}
+.md h1 {
+    font-size: 1.25rem;
+}
+.md h2 {
+    font-size: 1.125rem;
+}
+.md h3 {
+    font-size: 1rem;
+}
+.md ul,
+.md ol {
+    margin: 0.5rem 0;
+    padding-left: 1.375rem;
+}
+.md ul {
+    list-style: disc;
+}
+.md ol {
+    list-style: decimal;
+}
+.md li {
+    margin: 0.25rem 0;
+}
+.md blockquote {
+    margin: 0.625rem 0;
+    padding: 0.25rem 0.875rem;
+    border-left: 3px solid var(--color-teal-accent);
+    color: var(--color-base-200);
+}
+.md table {
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.875rem;
+}
+.md th,
+.md td {
+    border: 1px solid var(--color-base-700);
+    padding: 0.375rem 0.625rem;
+    text-align: left;
+}
+.md th {
+    background-color: var(--color-base-800);
+}
+.md code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background-color: var(--color-base-800);
+    border: 1px solid var(--color-base-700);
+    border-radius: 0.375rem;
+    padding: 0.1em 0.35em;
+}
+.md pre code {
+    display: block;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+}
+.md a {
+    color: var(--color-teal-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.md hr {
+    border-color: var(--color-base-700);
+    margin: 0.75rem 0;
+}
+.md-code {
+    border: 1px solid var(--color-base-700);
+    border-radius: 0.625rem;
+    overflow: hidden;
+    margin: 0.75rem 0;
+    background-color: var(--color-base-900);
+}
+.md-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.3125rem 0.625rem;
+    border-bottom: 1px solid var(--color-base-700);
+    background-color: var(--color-base-850);
+}
+.md-code-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-base-400);
+}
+.md-code-copy {
+    font-size: 0.75rem;
+    color: var(--color-base-200);
+    border: 1px solid var(--color-base-600);
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.5rem;
+}
+.md-code-copy:hover {
+    border-color: var(--color-teal-accent);
+    color: var(--color-teal-soft);
+}
+.md-code pre {
+    padding: 0.625rem 0.75rem;
+    margin: 0;
+}
+.assistant-copy {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--color-base-400);
+    border: none;
+    background: none;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.375rem;
+}
+.assistant-copy:hover {
+    color: var(--color-teal-soft);
+    background-color: var(--color-base-800);
+}
+
+/* Composer */
+.composer-wrap {
+    padding: 0 1rem 1rem;
+}
+.composer-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    border: 1px solid var(--color-base-600);
+    border-radius: 0.875rem;
+    background-color: var(--color-base-850);
+    padding: 0.5rem;
+}
+.composer-box:focus-within {
+    border-color: var(--color-teal-accent);
+}
+.composer-box textarea {
+    flex: 1;
+    resize: none;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--color-base-100);
+    max-height: 12rem;
+    padding: 0.375rem 0.25rem;
+}
+.composer-box textarea::placeholder {
+    color: var(--color-base-400);
+}
+.btn-send {
+    height: 2.25rem;
+    width: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.625rem;
+    background-color: var(--color-teal-strong);
+    color: #06251f;
+}
+.btn-send:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.btn-send:hover:not(:disabled) {
+    background-color: var(--color-teal-accent);
+}
+.btn-stop {
+    background-color: var(--color-red-accent);
+    color: #2a050d;
+}
+.attach-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--color-base-600);
+    background-color: var(--color-base-800);
+    border-radius: 9999px;
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.75rem;
+}
+
+/* Riwayat sidebar */
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--color-base-200);
+}
+.history-item:hover {
+    background-color: var(--color-base-800);
+}
+.history-item.active {
+    background-color: var(--color-base-800);
+    color: var(--color-base-100);
+}
+.history-item .history-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tool-badge {
+    flex: none;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    border-radius: 0.25rem;
+    padding: 0.0625rem 0.3125rem;
+}
+.tool-badge-documents {
+    background-color: color-mix(in srgb, var(--color-teal-accent) 18%, transparent);
+    color: var(--color-teal-soft);
+}
+.tool-badge-medical {
+    background-color: color-mix(in srgb, var(--color-amber-accent) 18%, transparent);
+    color: var(--color-amber-accent);
+}
+
+/* Scrollbar tipis gelap */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-base-600) transparent;
+}
