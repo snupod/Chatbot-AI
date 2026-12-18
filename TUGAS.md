@@ -1,7 +1,7 @@
 # TUGAS — ai-server (platform Web AI full-stack)
 
 Aplikasi Laravel for Rust terpisah dari LMS: akun sendiri, DB MariaDB sendiri
-(`ai_platform`), billing Midtrans sendiri, relay layanan chatbot sendiri,
+(`ai_chat`), billing Midtrans sendiri, relay layanan chatbot sendiri,
 plus UI Web AI sebagai halaman Inertia (tema gelap slate, aksen teal/emerald,
 wordmark "Arjuna AI"). Pola modular monolith diadopsi penuh dari LMS (kernel,
 adaptor, 5 kategori test, penjaga batas). Sumber port: `LMS/src/modules/ai`,
@@ -12,7 +12,7 @@ bagian identitas (user/token API), jalur AI modul pembayaran LMS, dan
 
 | Pekerjaan | Modul | Status | Catatan |
 |---|---|---|---|
-| Scaffold + konfigurasi (.env, MariaDB ai_platform, redis 3/4, Midtrans) | - | Selesai | port 8124, CORS 5174 |
+| Scaffold + konfigurasi (.env, MariaDB ai_chat, redis 3/4, Midtrans) | - | Selesai | port 8124, CORS 5174 |
 | Salin .agents/skills + pola AGENTS dari LMS | - | Selesai | 9 skill |
 | Kernel/adaptor/modul.rs + 3 test penjaga | semua | Selesai | batas_modul, batas_framework, matriks_uji |
 | Modul akun (users, api_tokens, token bearer, sesi) | akun | Selesai | register sederhana, tanpa email challenge |
@@ -27,6 +27,7 @@ bagian identitas (user/token API), jalur AI modul pembayaran LMS, dan
 | Git init + commit + tag v0.1.0-alpha.1 + push snupod/ai-server | - | Selesai | single-branch main |
 | Halaman marketing publik `/` + area `/platform` (restukturisasi rute) | - | Selesai | #004 path lama → 301; auth & dasbor pindah ke /platform |
 | Suite performa tests/performa (12 proses) + helper src/testing/performa.rs | - | Selesai | #004 memulihkan matriks_uji yang rusak sejak b5be079 |
+| Upgrade laravel-rust 0.3.0 → 0.4.0 | - | Selesai | panduan docs/upgrade.md v0.4.0; `one_of` array + signature `RequestGuard` `&mut Request`; clippy & test hijau |
 
 ## Daftar proses per modul
 

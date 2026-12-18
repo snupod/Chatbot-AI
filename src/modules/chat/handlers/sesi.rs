@@ -19,7 +19,7 @@ use crate::modules::akun::models::User;
 #[laravel::input]
 #[validate(authenticated)]
 pub struct BuatSesi {
-    #[validate(required, one_of("documents", "medical"))]
+    #[validate(required, one_of(["documents", "medical"]))]
     pub tool: String,
     #[validate(max_length(120))]
     pub title: Option<String>,

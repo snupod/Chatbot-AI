@@ -1,7 +1,7 @@
 # AI Platform — ai-server (Laravel for Rust)
 
 Backend platform Web AI, aplikasi TERPISAH dari LMS: akun sendiri, DB MariaDB
-sendiri (`ai_platform`), billing Midtrans sendiri, relay layanan chatbot
+sendiri (`ai_chat`), billing Midtrans sendiri, relay layanan chatbot
 sendiri. Pola modular monolith diadopsi penuh dari LMS.
 
 ## Project Layout
