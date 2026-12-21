@@ -1,3 +1,4 @@
+pub mod demo;
 mod handle_inertia_requests;
 mod peran;
 

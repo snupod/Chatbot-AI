@@ -1,0 +1,125 @@
+name: Deploy Demo
+
+on:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    actions: read
+
+concurrency:
+    group: deploy-demo
+    cancel-in-progress: false
+
+# Alamat server demo. Boleh dipindah ke repository variables bila berganti.
+env:
+    DEPLOY_HOST: 109.123.235.168
+    DEPLOY_PORT: '20143'
+    DEPLOY_USER: root
+    DEPLOY_PATH: /opt/ai-server
+
+jobs:
+    build:
+        name: Build
+        if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Build binary
+              run: cargo build --release --locked
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build assets
+              run: npm run build
+
+            - name: Paket rilis
+              run: |
+                  mkdir -p rilis/resources
+                  cp target/release/ai-server rilis/
+                  cp -r public rilis/
+                  cp -r resources/views rilis/resources/views
+                  tar -czf ai-server.tar.gz -C rilis .
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: ai-server-rilis
+                  path: ai-server.tar.gz
+                  retention-days: 7
+
+    deploy:
+        name: Deploy ke server demo
+        needs: build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: ai-server-rilis
+
+            - name: Cek kunci deploy
+              id: cek
+              run: |
+                  if [ -n "${{ secrets.DEPLOY_SSH_KEY }}" ]; then
+                      echo "ada=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "ada=false" >> "$GITHUB_OUTPUT"
+                      echo "::notice::Secret DEPLOY_SSH_KEY belum diisi; deploy dilewati."
+                  fi
+
+            - name: Pasang kunci SSH
+              if: steps.cek.outputs.ada == 'true'
+              run: |
+                  mkdir -p ~/.ssh
+                  printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy
+                  chmod 600 ~/.ssh/deploy
+                  ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+            - name: Kirim dan aktifkan rilis
+              if: steps.cek.outputs.ada == 'true'
+              env:
+                  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+                  SSH_KEY: ~/.ssh/deploy
+              run: |
+                  scp -P "$DEPLOY_PORT" -i "$SSH_KEY" ai-server.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/ai-server-$SHA.tar.gz"
+                  ssh -p "$DEPLOY_PORT" -i "$SSH_KEY" "$DEPLOY_USER@$DEPLOY_HOST" "SHA=$SHA DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'SKRIP'
+                  set -euo pipefail
+                  rilis="$DEPLOY_PATH/releases/$SHA"
+                  mkdir -p "$rilis"
+                  tar -xzf "/tmp/ai-server-$SHA.tar.gz" -C "$rilis"
+                  ln -sfn "$rilis" "$DEPLOY_PATH/current"
+                  ln -sfn "$DEPLOY_PATH/shared/.env" "$rilis/.env"
+                  ln -sfn "$DEPLOY_PATH/shared/storage" "$rilis/storage"
+                  chown -R ai:ai "$rilis"
+                  cd "$DEPLOY_PATH/current"
+                  if runuser -u ai -- ./ai-server demo:reset; then
+                      echo "Baseline lama dipulihkan."
+                  else
+                      echo "Belum ada baseline; lanjut dari keadaan sekarang."
+                  fi
+                  runuser -u ai -- ./ai-server migrate --force
+                  runuser -u ai -- ./ai-server db:seed --force
+                  runuser -u ai -- ./ai-server demo:akun
+                  runuser -u ai -- ./ai-server demo:persiapan --force
+                  systemctl restart ai-server.service ai-server-queue.service
+                  systemctl is-active --quiet ai-server.service
+                  rm -f "/tmp/ai-server-$SHA.tar.gz"
+                  SKRIP

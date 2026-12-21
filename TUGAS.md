@@ -28,6 +28,8 @@ bagian identitas (user/token API), jalur AI modul pembayaran LMS, dan
 | Halaman marketing publik `/` + area `/platform` (restukturisasi rute) | - | Selesai | #004 path lama → 301; auth & dasbor pindah ke /platform |
 | Suite performa tests/performa (12 proses) + helper src/testing/performa.rs | - | Selesai | #004 memulihkan matriks_uji yang rusak sejak b5be079 |
 | Upgrade laravel-rust 0.3.0 → 0.4.0 | - | Selesai | panduan docs/upgrade.md v0.4.0; `one_of` array + signature `RequestGuard` `&mut Request`; clippy & test hijau |
+| Mode demo (baseline, akun demo, reset saat logout) | demo | Selesai | #005 `demo:persiapan`/`demo:akun`/`demo:reset`; `tests/demo` (10 test) |
+| CI/CD deploy demo ke VPS `ai.snupod.web.id` | - | Berjalan | #005 `.github/workflows/deploy.yml`; server `/opt/ai-server` siap; menunggu hasil Actions |
 
 ## Daftar proses per modul
 
@@ -85,6 +87,7 @@ bagian identitas (user/token API), jalur AI modul pembayaran LMS, dan
 - `CATATAN/CATATAN-pertama.md` — catatan port perdana (backend).
 - `CATATAN/CATATAN-ui.md` — catatan UI Inertia full-stack.
 - `CATATAN/CATATAN-marketing-platform.md` — catatan marketing `/` + area `/platform`.
+- `CATATAN/CATATAN-demo-cicd-deploy.md` — catatan mode demo + CI/CD deploy ke VPS.
 
 ## Keputusan restrukturisasi rute (#004)
 
