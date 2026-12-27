@@ -48,12 +48,12 @@ export default function Home() {
         <>
             {/* Hero */}
             <section className="mx-auto max-w-6xl px-4 pb-20 pt-20 text-center sm:pt-28">
-                <span className="inline-block rounded-full border border-[#14b8a6]/30 bg-[#14b8a6]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0d9488]">
+                <span className="inline-block rounded-full border border-[#0f766e]/30 bg-[#0f766e]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0f766e]">
                     Asisten AI Dokumen &amp; Medis
                 </span>
                 <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
                     Tanya apa saja ke dokumen dan rekam medis Anda —{' '}
-                    <span className="text-[#0d9488]">jawaban langsung terkutip sumbernya.</span>
+                    <span className="text-[#0f766e]">jawaban langsung terkutip sumbernya.</span>
                 </h1>
                 <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-[#4a5a6a] sm:text-lg">
                     Arjuna AI membantu menelusuri dokumen kerja dan informasi medis dalam bahasa sehari-hari: kirim
@@ -62,20 +62,20 @@ export default function Home() {
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
                     <Link
                         href="/platform/register"
-                        className="rounded-xl bg-[#0d9488] px-7 py-3.5 text-sm font-bold text-white hover:bg-[#14b8a6]"
+                        className="rounded-xl bg-[#0f766e] px-7 py-3.5 text-sm font-bold text-white hover:bg-[#115e59]"
                     >
                         Mulai gratis
                     </Link>
                     <Link
                         href="/chat"
-                        className="rounded-xl border border-black/15 px-7 py-3.5 text-sm font-semibold text-[#0d1218] hover:border-[#14b8a6]/60"
+                        className="rounded-xl border border-black/15 px-7 py-3.5 text-sm font-semibold text-[#0d1218] hover:border-[#0f766e]/60"
                     >
                         Coba tanpa akun
                     </Link>
                 </div>
-                <p className="mt-4 text-xs text-[#7a8896]">
+                <p className="mt-4 text-xs text-[#4a5a6a]">
                     Kuota gratis harian — tanpa kartu kredit. Sudah punya akun?{' '}
-                    <Link href="/platform/login" className="text-[#0d9488] hover:underline">
+                    <Link href="/platform/login" className="text-[#0f766e] hover:underline">
                         Masuk
                     </Link>
                 </p>
@@ -91,7 +91,7 @@ export default function Home() {
                 <div className="mt-10 grid gap-5 md:grid-cols-2">
                     <ProdukCard
                         badge="Arjuna Documents"
-                        warnaBadge="bg-[#14b8a6]/10 text-[#0d9488]"
+                        warnaBadge="bg-[#0f766e]/10 text-[#0f766e]"
                         judul="Jawaban dari dokumen Anda"
                         deskripsi="Lampirkan kontrak, laporan, atau SOP, lalu tanyakan isinya. Sesi tersimpan agar penelusuran bisa dilanjutkan kapan saja."
                         poin={[
@@ -137,7 +137,7 @@ export default function Home() {
                             },
                         ].map((s) => (
                             <div key={s.n} className="rounded-2xl border border-black/10 bg-white p-6">
-                                <span className="num grid h-9 w-9 place-items-center rounded-full bg-[#0d9488] text-sm font-bold text-white">
+                                <span className="num grid h-9 w-9 place-items-center rounded-full bg-[#0f766e] text-sm font-bold text-white">
                                     {s.n}
                                 </span>
                                 <h3 className="mt-4 font-bold">{s.judul}</h3>
@@ -188,14 +188,14 @@ export default function Home() {
                             }`}
                         >
                             <h3 className="font-bold">{p.judul}</h3>
-                            <p className="num mt-2 text-2xl font-extrabold text-[#0d9488]">{p.harga}</p>
+                            <p className="num mt-2 text-2xl font-extrabold text-[#0f766e]">{p.harga}</p>
                             <p className="mt-3 flex-1 text-sm leading-6 text-[#4a5a6a]">{p.isi}</p>
                             <Link
                                 href={p.tujuan}
                                 className={`mt-5 w-fit rounded-lg px-4 py-2 text-sm font-bold ${
                                     p.sorot
-                                        ? 'bg-[#0d9488] text-white hover:bg-[#14b8a6]'
-                                        : 'border border-black/15 text-[#0d1218] hover:border-[#14b8a6]/60'
+                                        ? 'bg-[#0f766e] text-white hover:bg-[#115e59]'
+                                        : 'border border-black/15 text-[#0d1218] hover:border-[#0f766e]/60'
                                 }`}
                             >
                                 {p.cta}

@@ -111,6 +111,7 @@ export function Sidebar({
 }: SidebarProps) {
     const [filter, setFilter] = useState<'all' | AiToolId>('all');
     const [query, setQuery] = useState('');
+    const [confirmClear, setConfirmClear] = useState(false);
 
     const filtered = useMemo(
         () =>
@@ -127,7 +128,7 @@ export function Sidebar({
             <div className="flex items-center gap-2 px-4 py-4">
                 <Link
                     href="/"
-                    className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-[#14b8a6] font-mono text-[10px] font-bold text-[#06251f]"
+                    className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-[#14b8a6] font-mono text-[10px] font-bold text-[#042f2e]"
                 >
                     AI
                 </Link>
@@ -139,7 +140,7 @@ export function Sidebar({
             <div className="px-3">
                 <button
                     type="button"
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0d9488] px-3 py-2 text-sm font-semibold text-[#06251f] hover:bg-[#14b8a6]"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#14b8a6] px-3 py-2 text-sm font-semibold text-[#042f2e] hover:bg-[#2dd4bf]"
                     onClick={onNew}
                 >
                     + Chat baru
@@ -147,18 +148,18 @@ export function Sidebar({
             </div>
 
             <div className="mt-4 px-3">
-                <p className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Tool AI</p>
+                <p className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">Tool AI</p>
                 {TOOL_LIST.map((id) => (
                     <button
                         key={id}
                         type="button"
                         className={`flex w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left text-[13px] ${
-                            tool === id ? 'bg-[#151d29] text-[#dde5ed]' : 'text-[#8494a5] hover:bg-[#111823]'
+                            tool === id ? 'bg-[#151d29] text-[#dde5ed]' : 'text-[#aebccb] hover:bg-[#111823]'
                         }`}
                         onClick={() => onTool(id)}
                     >
                         <span className="font-medium">{toolConfig(id).name}</span>
-                        <span className="text-[10px] text-[#5b6b7d]">{toolConfig(id).subtitle}</span>
+                        <span className="text-[10px] text-[#8fa1b5]">{toolConfig(id).subtitle}</span>
                     </button>
                 ))}
             </div>
@@ -166,19 +167,40 @@ export function Sidebar({
             {user && (
                 <div className="mt-4 flex min-h-0 flex-1 flex-col px-3">
                     <div className="flex items-center justify-between px-1 pb-1">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">
                             Riwayat · {FILTER_LABEL[filter]}
                         </p>
-                        {sessions.length > 0 && (
-                            <button
-                                type="button"
-                                className="text-[10px] text-[#5b6b7d] hover:text-[#f43f5e]"
-                                onClick={onClear}
-                                title="Bersihkan semua riwayat"
-                            >
-                                Bersihkan
-                            </button>
-                        )}
+                        {sessions.length > 0 &&
+                            (confirmClear ? (
+                                <span className="flex flex-none gap-1">
+                                    <button
+                                        type="button"
+                                        className="rounded border border-[#f43f5e]/60 px-1.5 py-0.5 text-[10px] font-semibold text-[#fda4af] hover:bg-[#f43f5e]/15"
+                                        onClick={() => {
+                                            setConfirmClear(false);
+                                            onClear();
+                                        }}
+                                    >
+                                        Hapus semua
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="rounded border border-[#263444] px-1.5 py-0.5 text-[10px] text-[#aebccb] hover:text-[#dde5ed]"
+                                        onClick={() => setConfirmClear(false)}
+                                    >
+                                        Batal
+                                    </button>
+                                </span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="text-[10px] text-[#8fa1b5] hover:text-[#fda4af]"
+                                    onClick={() => setConfirmClear(true)}
+                                    title="Bersihkan semua riwayat"
+                                >
+                                    Bersihkan
+                                </button>
+                            ))}
                     </div>
                     <div className="flex flex-none gap-1 px-1 pb-1.5">
                         {(['all', ...TOOL_LIST] as const).map((id) => (
@@ -188,7 +210,7 @@ export function Sidebar({
                                 className={`rounded-md px-2 py-0.5 text-[10px] ${
                                     filter === id
                                         ? 'bg-[#1c2735] text-[#dde5ed]'
-                                        : 'text-[#5b6b7d] hover:text-[#aebccb]'
+                                        : 'text-[#8fa1b5] hover:text-[#dde5ed]'
                                 }`}
                                 onClick={() => setFilter(id)}
                             >
@@ -252,10 +274,10 @@ export function Sidebar({
                     </div>
                 ) : (
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-[#5b6b7d]">Mode tamu</span>
+                        <span className="text-[11px] text-[#8fa1b5]">Mode tamu</span>
                         <Link
                             href="/platform/login"
-                            className="rounded-md bg-[#0d9488] px-2.5 py-1 text-[11px] font-semibold text-[#06251f] hover:bg-[#14b8a6]"
+                            className="rounded-md bg-[#14b8a6] px-2.5 py-1 text-[11px] font-semibold text-[#042f2e] hover:bg-[#2dd4bf]"
                         >
                             Masuk
                         </Link>

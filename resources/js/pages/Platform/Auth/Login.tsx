@@ -76,7 +76,7 @@ export default function Login() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="h-11 w-full rounded-lg bg-[#0d9488] text-sm font-bold text-[#06251f] hover:bg-[#14b8a6] disabled:opacity-60"
+                    className="h-11 w-full rounded-lg bg-[#14b8a6] text-sm font-bold text-[#042f2e] hover:bg-[#2dd4bf] disabled:opacity-60"
                 >
                     {processing ? 'Memproses...' : 'Masuk'}
                 </button>
@@ -87,7 +87,7 @@ export default function Login() {
                     Daftar di sini
                 </Link>
             </p>
-            <p className="mt-2 text-center text-xs text-[#5b6b7d]">
+            <p className="mt-2 text-center text-xs text-[#8fa1b5]">
                 Tamu tetap bisa mencoba{' '}
                 <Link className="underline underline-offset-2" href="/chat">
                     chat di /chat

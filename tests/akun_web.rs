@@ -199,3 +199,26 @@ async fn sukses_pengaturan_ubah_profil_web(app: Application) -> laravel::Result<
         .await;
     Ok(())
 }
+
+#[laravel::test]
+async fn sukses_pengaturan_ubah_profil_web_avatar_kosong(app: Application) -> laravel::Result<()> {
+    let user = pengguna().await?;
+    let masuk = app
+        .post("/platform/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    masuk.assert_redirect();
+
+    let ubah = app
+        .post("/platform/pengaturan/profil")
+        .with_cookies_from(&masuk)
+        .form([("name", "Tanpa Avatar"), ("bio", ""), ("avatar_url", "")])
+        .await;
+    ubah.assert_redirect_to("/platform/pengaturan");
+    app.assert_database_has(
+        "users",
+        json!({ "id": user.id, "name": "Tanpa Avatar", "bio": "", "avatar_url": "" }),
+    )
+    .await;
+    Ok(())
+}

@@ -24,7 +24,7 @@
     --color-base-800: #151d29;
     --color-base-700: #1c2735;
     --color-base-600: #263444;
-    --color-base-400: #5b6b7d;
+    --color-base-400: #8fa1b5;
     --color-base-300: #8494a5;
     --color-base-200: #aebccb;
     --color-base-100: #dde5ed;
@@ -325,15 +325,15 @@ body {
     display: grid;
     place-items: center;
     border-radius: 0.625rem;
-    background-color: var(--color-teal-strong);
-    color: #06251f;
+    background-color: var(--color-teal-accent);
+    color: #042f2e;
 }
 .btn-send:disabled {
     opacity: 0.4;
     cursor: not-allowed;
 }
 .btn-send:hover:not(:disabled) {
-    background-color: var(--color-teal-accent);
+    background-color: var(--color-teal-soft);
 }
 .btn-stop {
     background-color: var(--color-red-accent);

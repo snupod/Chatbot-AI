@@ -1,6 +1,6 @@
 import { Deferred, Form, usePage } from '@inertiajs/react';
 
-import { formatIDR, formatDate } from '../../../lib/format';
+import { formatIDR, formatDate, labelOrderStatus, labelPaymentType } from '../../../lib/format';
 import type { AiOrder, AiProduct, AiUsage, PageProps } from '../../../types';
 
 /** Kartu satu paket dengan formulir checkout (Inertia <Form>, CSRF otomatis). */
@@ -8,7 +8,7 @@ function PaketCard({ produk }: { produk: AiProduct }) {
     const isLangganan = produk.kind === 'subscription';
     return (
         <div className="panel flex flex-col p-5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">
                 {isLangganan ? 'Langganan Pro' : 'Top-up saldo'}
             </p>
             <p className="mt-1.5 text-lg font-bold">{produk.label}</p>
@@ -39,7 +39,7 @@ function PaketCard({ produk }: { produk: AiProduct }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6] disabled:opacity-60"
+                            className="w-full rounded-lg bg-[#14b8a6] px-4 py-2 text-sm font-bold text-[#042f2e] hover:bg-[#2dd4bf] disabled:opacity-60"
                         >
                             {processing ? 'Memproses…' : isLangganan ? 'Upgrade sekarang' : 'Beli saldo'}
                         </button>
@@ -64,6 +64,7 @@ export default function Index({
     const checkout = flash?.checkout ?? null;
     const langganan = products.filter((p) => p.kind === 'subscription');
     const topup = products.filter((p) => p.kind === 'topup');
+    const productLabelById = new Map(products.map((p) => [p.id, p.label]));
 
     return (
         <div>
@@ -100,23 +101,23 @@ export default function Index({
                 </div>
             )}
 
-            <h2 className="mt-6 text-sm font-bold uppercase tracking-widest text-[#5b6b7d]">Langganan</h2>
+            <h2 className="mt-6 text-sm font-bold uppercase tracking-widest text-[#8fa1b5]">Langganan</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-3">
                 {langganan.map((p) => (
                     <PaketCard key={p.id} produk={p} />
                 ))}
             </div>
 
-            <h2 className="mt-6 text-sm font-bold uppercase tracking-widest text-[#5b6b7d]">Top-up saldo</h2>
+            <h2 className="mt-6 text-sm font-bold uppercase tracking-widest text-[#8fa1b5]">Top-up saldo</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-3">
                 {topup.map((p) => (
                     <PaketCard key={p.id} produk={p} />
                 ))}
             </div>
 
-            <h2 className="mt-6 text-sm font-bold uppercase tracking-widest text-[#5b6b7d]">Riwayat order</h2>
+            <h2 className="mt-6 text-sm font-bold uppercase tracking-widest text-[#8fa1b5]">Riwayat order</h2>
             <div className="panel mt-3 overflow-x-auto p-2">
-                <Deferred data="orders" fallback={<p className="p-4 text-sm text-[#5b6b7d]">Memuat riwayat order…</p>}>
+                <Deferred data="orders" fallback={<p className="p-4 text-sm text-[#8fa1b5]">Memuat riwayat order…</p>}>
                     {orders && orders.items.length > 0 ? (
                         <table className="table-thin">
                             <thead>
@@ -133,7 +134,7 @@ export default function Index({
                                 {orders.items.map((o) => (
                                     <tr key={o.id}>
                                         <td className="num">{o.orderId}</td>
-                                        <td>{o.productId}</td>
+                                        <td>{productLabelById.get(o.productId) ?? o.productId}</td>
                                         <td className="num text-right">{formatIDR(o.grossAmount)}</td>
                                         <td>
                                             <span
@@ -142,20 +143,20 @@ export default function Index({
                                                         ? 'bg-[#10b981]/15 text-[#6ee7b7]'
                                                         : o.status === 'pending'
                                                           ? 'bg-[#f59e0b]/15 text-[#fcd34d]'
-                                                          : 'bg-[#263444]/60 text-[#8494a5]'
+                                                          : 'bg-[#263444]/60 text-[#aebccb]'
                                                 }`}
                                             >
-                                                {o.status}
+                                                {labelOrderStatus(o.status)}
                                             </span>
                                         </td>
-                                        <td>{o.paymentType || '—'}</td>
+                                        <td>{labelPaymentType(o.paymentType)}</td>
                                         <td>{formatDate(o.createdAt)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     ) : (
-                        <p className="p-4 text-sm text-[#5b6b7d]">Belum ada order.</p>
+                        <p className="p-4 text-sm text-[#8fa1b5]">Belum ada order.</p>
                     )}
                 </Deferred>
             </div>

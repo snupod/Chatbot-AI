@@ -20,6 +20,7 @@ pub async fn database() -> laravel::Result<()> {
             email: "test@example.com",
             email_verified_at: laravel::now(),
             password: "password",
+            password_set: true,
         }),
     )
     .await?;

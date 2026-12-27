@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Link } from '@inertiajs/react';
 
 import { fileIcon, fmtSize, formatIDR } from '../../lib/format';
 import type { AiUsage } from '../../types';
 
 const MAX_CHARS = 2400;
+const GUEST_MAX_CHARS = 2000;
 const MAX_FILES = 10;
 const ACCEPTED = '.pdf,.txt,.docx,.doc,.png,.jpg,.jpeg,.webp';
 
@@ -32,16 +34,18 @@ export function Composer({ disabled, streaming, isGuest, usage, onStop, onSend }
     const taRef = useRef<HTMLTextAreaElement>(null);
     const fileRef = useRef<HTMLInputElement>(null);
 
+    const maxChars = isGuest ? GUEST_MAX_CHARS : MAX_CHARS;
+
     // Dengarkan saran dari kartu sambutan.
     useEffect(() => {
         const onSuggest = (e: Event) => {
             const text = (e as CustomEvent<string>).detail;
-            setValue(text.slice(0, MAX_CHARS));
+            setValue(text.slice(0, maxChars));
             taRef.current?.focus();
         };
         window.addEventListener('arjuna:suggest', onSuggest);
         return () => window.removeEventListener('arjuna:suggest', onSuggest);
-    }, []);
+    }, [maxChars]);
 
     // Auto-resize textarea.
     useEffect(() => {
@@ -87,7 +91,7 @@ export function Composer({ disabled, streaming, isGuest, usage, onStop, onSend }
 
     return (
         <div className="composer-wrap">
-            <p className="mb-2 text-center text-[11px] leading-4 text-[#5b6b7d]">
+            <p className="mb-2 text-center text-[11px] leading-4 text-[#8fa1b5]">
                 Jawaban dihasilkan layanan AI eksternal dan wajib divalidasi dokter/tenaga medis. Jangan unggah
                 informasi pasien sensitif.
             </p>
@@ -114,8 +118,9 @@ export function Composer({ disabled, streaming, isGuest, usage, onStop, onSend }
                 <button
                     type="button"
                     aria-label="Lampirkan file"
-                    title="Lampirkan file (PDF, gambar, atau teks)"
-                    className="grid h-9 w-9 flex-none place-items-center rounded-lg text-[#8494a5] hover:bg-[#1c2735] hover:text-[#dde5ed]"
+                    disabled={isGuest}
+                    title={isGuest ? 'Lampiran tersedia setelah masuk akun' : 'Lampirkan file (PDF, gambar, atau teks)'}
+                    className="grid h-9 w-9 flex-none place-items-center rounded-lg text-[#8fa1b5] hover:bg-[#1c2735] hover:text-[#dde5ed] disabled:cursor-not-allowed disabled:opacity-40"
                     onClick={() => fileRef.current?.click()}
                 >
                     <svg
@@ -137,8 +142,9 @@ export function Composer({ disabled, streaming, isGuest, usage, onStop, onSend }
                     rows={1}
                     ref={taRef}
                     id="prompt"
+                    aria-label="Pertanyaan untuk Arjuna AI"
                     placeholder="Tanya Arjuna AI"
-                    maxLength={MAX_CHARS}
+                    maxLength={maxChars}
                     value={value}
                     readOnly={streaming}
                     onChange={(e) => setValue(e.target.value)}
@@ -178,11 +184,11 @@ export function Composer({ disabled, streaming, isGuest, usage, onStop, onSend }
                 </div>
             )}
             {isGuest && (
-                <div className="mt-2 text-center text-[11px] text-[#8494a5]">
+                <div className="mt-2 text-center text-[11px] text-[#8fa1b5]">
                     Mode tamu: kuota terbatas per IP, riwayat tidak tersimpan.{' '}
-                    <a href="/platform/login" className="text-[#2dd4bf] underline underline-offset-2">
+                    <Link href="/platform/login" className="text-[#2dd4bf] underline underline-offset-2">
                         Masuk
-                    </a>{' '}
+                    </Link>{' '}
                     untuk workspace penuh.
                 </div>
             )}

@@ -201,7 +201,7 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
                     abortRef.current = null;
                     setStreaming(false);
                     setStreamText('');
-                    return kirimPost(idSesi, text, true);
+                    return kirimPost(idSesi, text, [], true);
                 }
                 // Jaringan gagal di tengah stream: pesan parsial tetap tampil.
                 finalisasi(true, null);
@@ -246,26 +246,37 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
 
     /** Jalur POST (fallback streaming & lampiran): hasil final tersimpan. */
     const kirimPost = useCallback(
-        async (idSesi: number, text: string, hapusOptimis: boolean) => {
+        async (
+            idSesi: number,
+            text: string,
+            attachments: Array<{ name: string; size: number }>,
+            hapusOptimis: boolean,
+        ) => {
             setSending(true);
             try {
+                const payload: { text: string; attachments?: Array<{ name: string; size: number }> } = { text };
+                if (attachments.length > 0) payload.attachments = attachments;
                 const res = await fetch(`/api/ai/sessions/${idSesi}/messages`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text }),
+                    body: JSON.stringify(payload),
                 });
                 if (!res.ok) {
                     const body = await res.json().catch(() => null);
                     setNotice(body?.message ?? `Gagal mengirim pesan (HTTP ${res.status})`);
                     if (hapusOptimis) {
-                        setActive((prev) =>
-                            prev
-                                ? {
-                                      ...prev,
-                                      messages: prev.messages.filter((m) => m.role !== 'user' || m.text !== text),
-                                  }
-                                : prev,
-                        );
+                        setActive((prev) => {
+                            if (!prev) return prev;
+                            let removed = false;
+                            const next = [...prev.messages];
+                            for (let i = next.length - 1; i >= 0; i--) {
+                                if (!removed && next[i].role === 'user' && next[i].text === text) {
+                                    next.splice(i, 1);
+                                    removed = true;
+                                }
+                            }
+                            return { ...prev, messages: next };
+                        });
                     }
                     return false;
                 }
@@ -349,7 +360,7 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
                         setNotice((e as Error).message);
                         return;
                     }
-                    await kirimPost(idSesi, text, false);
+                    await kirimPost(idSesi, text, attachments, false);
                 })();
             } else {
                 void kirimStream(text);
@@ -364,7 +375,7 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
             <span className="eyebrow mb-3 inline-block rounded-full border border-[#1c2735] bg-[#111823] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#2dd4bf]">
                 ARJUNA AI
             </span>
-            <h2 className="text-xl font-bold">{cfg.title}</h2>
+            <h1 className="text-xl font-bold">{cfg.title}</h1>
             <p className="mt-2 text-sm leading-6 text-[#8494a5]">{cfg.intro}</p>
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {cfg.suggestions.map((s, i) => (
@@ -453,8 +464,8 @@ export default function Index({ tool: toolAwal, sesi }: { tool?: string | null; 
                     sambutan
                 ) : (
                     <>
-                        <div className="flex-none px-4 pt-3 text-xs text-[#5b6b7d]">
-                            <span className="font-semibold text-[#aebccb]">{active?.title}</span>
+                        <div className="flex-none px-4 pt-3 text-xs text-[#8fa1b5]">
+                            <h1 className="inline font-semibold text-[#aebccb]">{active?.title}</h1>
                             <span
                                 className={`tool-badge tool-badge-${tool === 'medical' ? 'medical' : 'documents'} ml-2`}
                             >

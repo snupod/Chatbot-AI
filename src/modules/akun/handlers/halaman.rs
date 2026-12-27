@@ -147,8 +147,8 @@ pub async fn ubah_profil_web(
     let (form, _request) = form.into_parts();
     let ubah = UbahProfil {
         name: form.name.present().cloned(),
-        bio: form.bio.present().cloned(),
-        avatar_url: form.avatar_url.present().cloned(),
+        bio: form.bio.present().map(|v| v.clone().unwrap_or_default()),
+        avatar_url: form.avatar_url.present().map(|v| v.clone().unwrap_or_default()),
     };
     match actions::ubah_profil(user.id, ubah).await {
         Ok(_pengguna) => Ok(Redirect::to("/platform/pengaturan").with("success", "Profil diperbarui.")),

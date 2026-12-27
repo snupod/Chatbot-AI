@@ -112,7 +112,7 @@ export default function Index({ profil }: { profil: Profil }) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6] disabled:opacity-60"
+                                className="rounded-lg bg-[#14b8a6] px-4 py-2 text-sm font-bold text-[#042f2e] hover:bg-[#2dd4bf] disabled:opacity-60"
                             >
                                 {processing ? 'Menyimpan…' : 'Simpan profil'}
                             </button>
@@ -191,7 +191,7 @@ export default function Index({ profil }: { profil: Profil }) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-bold text-[#06251f] hover:bg-[#14b8a6] disabled:opacity-60"
+                                className="rounded-lg bg-[#14b8a6] px-4 py-2 text-sm font-bold text-[#042f2e] hover:bg-[#2dd4bf] disabled:opacity-60"
                             >
                                 {processing ? 'Memperbarui…' : 'Perbarui kata sandi'}
                             </button>

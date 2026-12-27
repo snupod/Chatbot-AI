@@ -37,7 +37,7 @@ export default function PasswordInput({
             />
             <button
                 type="button"
-                className="absolute inset-y-0 right-0 grid w-11 place-items-center text-xs text-[#5b6b7d] hover:text-[#aebccb]"
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center text-xs text-[#8fa1b5] hover:text-[#dde5ed]"
                 aria-label={show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
                 onClick={() => setShow((v) => !v)}
             >

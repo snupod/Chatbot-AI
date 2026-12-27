@@ -190,6 +190,12 @@ pub async fn stream_pesan(
             "Teks pesan wajib diisi",
         )));
     }
+    if teks.chars().count() > 8000 {
+        return Err(ke_galat_framework(Galat::baru(
+            JenisGalat::TidakValid,
+            "Teks pesan maksimal 8000 karakter",
+        )));
+    }
     let user_id = aktor.id;
     Ok(EventStream::channel(async move |sender| {
         match actions::kirim_pesan_stream(user_id, id, &teks).await {

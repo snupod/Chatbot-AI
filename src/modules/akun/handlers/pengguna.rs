@@ -18,9 +18,9 @@ pub struct UbahSaya {
     #[validate(max_length(80))]
     pub name: Sometimes<String>,
     #[validate(max_length(400))]
-    pub bio: Sometimes<String>,
+    pub bio: Sometimes<Option<String>>,
     #[validate(max_length(500))]
-    pub avatar_url: Sometimes<String>,
+    pub avatar_url: Sometimes<Option<String>>,
 }
 
 /// PATCH profil sendiri: hanya field yang dikirim yang berubah.
@@ -30,8 +30,8 @@ pub async fn ubah_saya(
 ) -> laravel::Result<Json<actions::PenggunaAman>> {
     let ubah = UbahProfil {
         name: form.name.present().cloned(),
-        bio: form.bio.present().cloned(),
-        avatar_url: form.avatar_url.present().cloned(),
+        bio: form.bio.present().map(|v| v.clone().unwrap_or_default()),
+        avatar_url: form.avatar_url.present().map(|v| v.clone().unwrap_or_default()),
     };
     Ok(Json(actions::ubah_profil(user.id, ubah).await?))
 }

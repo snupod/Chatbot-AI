@@ -24,11 +24,11 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             <header className="sticky top-0 z-40 border-b border-black/5 bg-white/90 backdrop-blur">
                 <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#14b8a6] font-mono text-[10px] font-bold text-white">
+                        <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0f766e] font-mono text-[10px] font-bold text-white">
                             AI
                         </span>
                         <span className="text-[15px] font-extrabold tracking-tight">
-                            Arjuna <span className="text-[#0d9488]">AI</span>
+                            Arjuna <span className="text-[#0f766e]">AI</span>
                         </span>
                     </Link>
                     <nav className="hidden items-center gap-1 sm:flex">
@@ -46,7 +46,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                         {user ? (
                             <Link
                                 href="/platform"
-                                className="rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14b8a6]"
+                                className="rounded-lg bg-[#0f766e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115e59]"
                             >
                                 Buka platform
                             </Link>
@@ -60,7 +60,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                                 </Link>
                                 <Link
                                     href="/platform/register"
-                                    className="rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14b8a6]"
+                                    className="rounded-lg bg-[#0f766e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115e59]"
                                 >
                                     Mulai gratis
                                 </Link>
@@ -73,14 +73,14 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             <footer className="border-t border-black/5 bg-[#fafcfc]">
                 <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2.5">
-                        <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#14b8a6] font-mono text-[9px] font-bold text-white">
+                        <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0f766e] font-mono text-[9px] font-bold text-white">
                             AI
                         </span>
                         <span className="text-sm font-bold">
-                            Arjuna <span className="text-[#0d9488]">AI</span>
+                            Arjuna <span className="text-[#0f766e]">AI</span>
                         </span>
                     </div>
-                    <p className="text-xs text-[#7a8896]">
+                    <p className="text-xs text-[#4a5a6a]">
                         Asisten AI Dokumen &amp; Medis — platform Web AI terpisah; API tetap tersedia untuk klien
                         ber-token Bearer.
                     </p>
@@ -91,7 +91,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                         <a href="/#harga" className="text-[#4a5a6a] hover:text-[#0d1218]">
                             Harga
                         </a>
-                        <Link href="/platform/login" className="text-[#0d9488] hover:underline">
+                        <Link href="/platform/login" className="text-[#0f766e] hover:underline">
                             Masuk
                         </Link>
                     </div>

@@ -104,7 +104,7 @@ export default function Register() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="h-11 w-full rounded-lg bg-[#0d9488] text-sm font-bold text-[#06251f] hover:bg-[#14b8a6] disabled:opacity-60"
+                    className="h-11 w-full rounded-lg bg-[#14b8a6] text-sm font-bold text-[#042f2e] hover:bg-[#2dd4bf] disabled:opacity-60"
                 >
                     {processing ? 'Memproses...' : 'Daftar'}
                 </button>

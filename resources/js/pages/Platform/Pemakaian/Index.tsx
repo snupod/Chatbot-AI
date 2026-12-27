@@ -1,4 +1,4 @@
-import { formatIDR, formatNumber } from '../../../lib/format';
+import { formatIDR, formatNumber, labelPlan } from '../../../lib/format';
 import type { AiUsage } from '../../../types';
 
 /** Halaman pemakaian: ringkasan token/biaya + tabel pemakaian hari ini. */
@@ -13,22 +13,22 @@ export default function Index({ usage }: { usage: AiUsage }) {
 
             <div className="mt-5 grid gap-4 sm:grid-cols-4">
                 <div className="panel p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Pesan</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">Pesan</p>
                     <p className="num mt-1.5 text-xl font-bold">
                         {usage.free.usedToday}
-                        <span className="text-sm font-normal text-[#8494a5]">/{usage.free.limit}</span>
+                        <span className="text-sm font-normal text-[#aebccb]">/{usage.free.limit}</span>
                     </p>
                 </div>
                 <div className="panel p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Token</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">Token</p>
                     <p className="num mt-1.5 text-xl font-bold">{formatNumber(b.totalTokens)}</p>
                 </div>
                 <div className="panel p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Biaya hari ini</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">Biaya hari ini</p>
                     <p className="num mt-1.5 text-xl font-bold text-[#2dd4bf]">{formatIDR(usage.costUsedToday)}</p>
                 </div>
                 <div className="panel p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">Saldo</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">Saldo</p>
                     <p className="num mt-1.5 text-xl font-bold text-[#2dd4bf]">{formatIDR(usage.balance)}</p>
                 </div>
             </div>
@@ -44,7 +44,7 @@ export default function Index({ usage }: { usage: AiUsage }) {
                             <th className="text-right">Total token</th>
                             <th className="text-right">Biaya</th>
                             <th>Pesan</th>
-                            <th>Plan</th>
+                            <th>Paket</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -56,14 +56,14 @@ export default function Index({ usage }: { usage: AiUsage }) {
                             <td className="num text-right">{formatNumber(b.totalTokens)}</td>
                             <td className="num text-right">{formatIDR(usage.costUsedToday)}</td>
                             <td className="num">{usage.free.usedToday}</td>
-                            <td className="font-semibold">{usage.plan}</td>
+                            <td className="font-semibold">{labelPlan(usage.plan)}</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
             <div className="panel mt-5 p-5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#5b6b7d]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8fa1b5]">
                     Tarif per 1M token ({usage.pricing.currency})
                 </p>
                 <div className="mt-2 flex flex-wrap gap-6 text-sm">
@@ -76,7 +76,7 @@ export default function Index({ usage }: { usage: AiUsage }) {
                     <span className="num">
                         Cache <span className="font-bold">{formatNumber(usage.pricing.cachePer1M)}</span>
                     </span>
-                    <span className="text-[#5b6b7d]">Kuota gratis harian: {usage.free.limit} pesan</span>
+                    <span className="text-[#8fa1b5]">Kuota gratis harian: {usage.free.limit} pesan</span>
                 </div>
             </div>
         </div>

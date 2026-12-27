@@ -60,6 +60,51 @@ export function timeAgo(iso?: string): string {
     return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 }
 
+/** Label plan dalam Bahasa Indonesia. */
+export function labelPlan(plan?: string | null): string {
+    if (plan === 'pro') return 'Pro';
+    if (plan === 'free') return 'Gratis';
+    return plan ? plan : '—';
+}
+
+/** Label peran pengguna dalam Bahasa Indonesia. */
+export function labelRole(role?: string | null): string {
+    if (role === 'admin') return 'Admin';
+    if (role === 'student') return 'Pengguna';
+    return role ? role : '—';
+}
+
+/** Label status order/langganan dalam Bahasa Indonesia. */
+export function labelOrderStatus(status?: string | null): string {
+    switch (status) {
+        case 'settlement':
+            return 'Berhasil';
+        case 'active':
+            return 'Aktif';
+        case 'pending':
+            return 'Menunggu';
+        case 'expire':
+        case 'expired':
+            return 'Kedaluwarsa';
+        case 'cancel':
+        case 'cancelled':
+            return 'Dibatalkan';
+        case 'deny':
+            return 'Ditolak';
+        case 'failure':
+            return 'Gagal';
+        default:
+            return status ? status : '—';
+    }
+}
+
+/** Label metode pembayaran dalam Bahasa Indonesia. */
+export function labelPaymentType(paymentType?: string | null): string {
+    if (!paymentType) return '—';
+    if (paymentType === 'mock') return 'Simulasi (dev)';
+    return paymentType.replace(/_/g, ' ');
+}
+
 /** Tanggal singkat untuk tabel (id-ID). */
 export function formatDate(iso?: string | null): string {
     if (!iso) return '—';
